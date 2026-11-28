@@ -160,6 +160,56 @@ internal partial class EntityFrameworkCoreDomainEventStore<TEventBase, TDbContex
       yield return domainEvent;
   }
 
+  async Task<bool> IDomainEventStore<TEventBase>.StoreMapping(
+    string mappingId,
+    Guid? tenantId,
+    Guid streamId,
+    CancellationToken cancellationToken
+  )
+  {
+    try
+    {
+      await using var dbContext = await _dbContextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+
+      var mapping = new MappingEntity
+      {
+        MappingId = mappingId,
+        TenantId = MappingExtensions.MapGuidToString(tenantId),
+        StreamType = StreamType,
+        StreamId = streamId,
+      };
+      await dbContext.AddAsync(mapping, cancellationToken).ConfigureAwait(false);
+      await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+      return true;
+    }
+    catch (Exception ex)
+    {
+      LogStoreMappingError(_logger, ex, mappingId, StreamType, streamId);
+
+      if (ex is DbUpdateException)
+        return false;
+      else
+        throw;
+    }
+  }
+
+  async Task<Guid?> IDomainEventStore<TEventBase>.ReadMapping(string mappingId, Guid? tenantId, CancellationToken cancellationToken)
+  {
+    await using var dbContext = await _dbContextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+
+    var dbTenantId = MappingExtensions.MapGuidToString(tenantId);
+    var streamId = await dbContext
+      .Set<MappingEntity>()
+      .AsNoTracking()
+      .Where(m => m.MappingId == mappingId && m.TenantId == dbTenantId && m.StreamType == StreamType)
+      .Select(m => (Guid?)m.StreamId)
+      .FirstOrDefaultAsync(cancellationToken)
+      .ConfigureAwait(false);
+
+    return streamId;
+  }
+
   [LoggerMessage(
     LogLevel.Error,
     Message = "Failure in applying updates to storage for events of type {StreamType}, stream-id {StreamId} and expected version {ExpectedVersion}: insert only {InsertedCount} instead of {ExpectedCount}"
@@ -181,4 +231,7 @@ internal partial class EntityFrameworkCoreDomainEventStore<TEventBase, TDbContex
     Message = "Failure in applying updates to storage for events of type {StreamType}, stream-id {StreamId} and expected version {ExpectedVersion}"
   )]
   internal static partial void LogInsertError(ILogger logger, Exception ex, string streamType, Guid streamId, int expectedVersion);
+
+  [LoggerMessage(LogLevel.Error, Message = "Failure in storing the mapping of {StringId} for type {StreamType} and stream-id {StreamId}")]
+  internal static partial void LogStoreMappingError(ILogger logger, Exception ex, string stringId, string streamType, Guid streamId);
 }

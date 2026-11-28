@@ -18,12 +18,34 @@ namespace Flensrocker.EventSourcing.Persistence.PostgreSQL.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("EventSourcing")
-                .HasAnnotation("ProductVersion", "10.0.12")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.HasSequence("GlobalMessageIndex", "EventSourcing");
+
+            modelBuilder.Entity("Flensrocker.EventSourcing.Persistence.EntityFrameworkCore.MappingEntity", b =>
+                {
+                    b.Property<string>("MappingId")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
+                    b.Property<string>("TenantId")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("StreamType")
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)");
+
+                    b.Property<Guid>("StreamId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("MappingId", "TenantId", "StreamType");
+
+                    b.ToTable("Mapping", "EventSourcing");
+                });
 
             modelBuilder.Entity("Flensrocker.EventSourcing.Persistence.EntityFrameworkCore.MessageEntity", b =>
                 {

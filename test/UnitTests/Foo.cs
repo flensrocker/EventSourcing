@@ -13,7 +13,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
-namespace Flensrocker.EventSourcing.UnitTests.Extensions.EntityFrameworkCore;
+namespace Flensrocker.EventSourcing.UnitTests;
 
 public static class FooConstants
 {

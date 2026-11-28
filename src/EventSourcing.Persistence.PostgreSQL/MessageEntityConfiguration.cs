@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Flensrocker.EventSourcing.Persistence.PostgreSQL;
 
-internal class MessageEntiyConfiguration(ModelBuilder modelBuilder, bool excludeFromMigrations) : IEntityTypeConfiguration<MessageEntity>
+internal class MessageEntityConfiguration(ModelBuilder modelBuilder, bool excludeFromMigrations) : IEntityTypeConfiguration<MessageEntity>
 {
   private readonly ModelBuilder _modelBuilder = modelBuilder;
   private readonly bool _excludeFromMigrations = excludeFromMigrations;
@@ -31,6 +31,7 @@ internal class MessageEntiyConfiguration(ModelBuilder modelBuilder, bool exclude
       );
 
     builder.Property(e => e.StreamType).HasMaxLength(EntityFrameworkCoreConstants.MaxLengthStreamType);
+    builder.Property(e => e.StreamId);
 
     builder.Property(e => e.TenantId);
     builder.Property(e => e.CreatedAt);

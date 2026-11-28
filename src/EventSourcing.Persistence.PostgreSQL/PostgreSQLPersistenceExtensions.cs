@@ -74,7 +74,8 @@ public static class PostgreSQLPersistenceExtensions
   {
     public ModelBuilder ApplyPostgreSQLEventSourcingConfiguration(bool excludeFromMigrations)
     {
-      modelBuilder.ApplyConfiguration(new MessageEntiyConfiguration(modelBuilder, excludeFromMigrations));
+      modelBuilder.ApplyConfiguration(new MappingEntityConfiguration(excludeFromMigrations));
+      modelBuilder.ApplyConfiguration(new MessageEntityConfiguration(modelBuilder, excludeFromMigrations));
       return modelBuilder;
     }
   }
