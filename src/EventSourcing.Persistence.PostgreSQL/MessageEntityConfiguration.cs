@@ -1,4 +1,5 @@
-﻿using Flensrocker.EventSourcing.Persistence.EntityFrameworkCore;
+﻿using Flensrocker.EventSourcing.Abstractions;
+using Flensrocker.EventSourcing.Persistence.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -30,7 +31,7 @@ internal class MessageEntityConfiguration(ModelBuilder modelBuilder, bool exclud
         $"nextval('\"{EntityFrameworkCoreConstants.SchemaName}\".\"{EntityFrameworkCoreConstants.GlobalMessageIndexSequenceName}\"')"
       );
 
-    builder.Property(e => e.StreamType).HasMaxLength(EntityFrameworkCoreConstants.MaxLengthStreamType);
+    builder.Property(e => e.StreamType).HasMaxLength(EventSourcingConstants.StreamTypeMaxLength);
     builder.Property(e => e.StreamId);
 
     builder.Property(e => e.TenantId);

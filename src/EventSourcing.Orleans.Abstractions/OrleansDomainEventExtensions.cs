@@ -32,6 +32,21 @@ public static class OrleansDomainEventExtensions
       return services;
     }
 
+    public IServiceCollection AddMappingGrain<TGrain>()
+      where TGrain : class, IGrainWithStringKey
+    {
+      services.AddKeyedScoped(KeyedService.AnyKey, (sp, key) =>
+      {
+        if (key is not string mappingId)
+          throw new ArgumentException("Key must be string");
+
+        var client = sp.GetRequiredService<IClusterClient>();
+        return client.GetGrain<TGrain>(mappingId);
+      });
+
+      return services;
+    }
+
     public IServiceCollection AddProjectionGrain<TProjection>()
     {
       services.AddKeyedScoped<IDomainEventProjection<TProjection>>(KeyedService.AnyKey, (sp, key) =>

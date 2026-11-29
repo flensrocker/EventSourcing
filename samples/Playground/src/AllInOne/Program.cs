@@ -4,12 +4,16 @@ using Flensrocker.EventSourcing.Orleans.Abstractions;
 using Flensrocker.EventSourcing.Persistence.EntityFrameworkCore;
 using Flensrocker.EventSourcing.Persistence.PostgreSQL;
 using Flensrocker.Identity.Abstractions;
+using Flensrocker.Identity.Domain;
+using Flensrocker.Identity.Orleans.Client;
+using Flensrocker.Identity.Orleans.Server;
 using Flensrocker.Identity.Persistence.PostgreSQL;
 using Flensrocker.Identity.WebApi;
 using Flensrocker.Measure.Orleans.Abstractions;
 using Flensrocker.Measure.Orleans.Server;
 using Flensrocker.Measure.WebApi;
 using Flensrocker.ToDo.Abstractions;
+using Flensrocker.ToDo.Domain;
 using Flensrocker.ToDo.Orleans.Client;
 using Flensrocker.ToDo.Orleans.Server;
 using Flensrocker.ToDo.Persistence.PostgreSQL;
@@ -36,10 +40,11 @@ builder
   .ForIdentityEvents()
   .ForToDoEvents();
 
-builder.Services.AddIdentityWebApi();
+IdentityDomainExtensions.AddIdentity(builder.Services).AddIdentityOrleansClient().AddIdentityWebApi();
 
 builder
-  .Services.AddToDoOrleansClient()
+  .Services.AddToDo()
+  .AddToDoOrleansClient()
   .AddToDoPostgreSQLPersistence(() => new ToDoPostgreSQLPersistenceOptions { ConnectionName = ServiceKeys.PostgresDb });
 
 builder.Services.AddPostgreSQLDomainMessageSubscriber(() =>
@@ -60,6 +65,7 @@ builder.UseOrleans(siloBuilder =>
     options.NatsClientOptions = NatsOpts.Default with { Url = natsConnectionString };
   });
 
+  siloBuilder.AddIdentityOrleans();
   siloBuilder.AddMeasureOrleans();
   siloBuilder.AddToDoOrleans();
 });

@@ -10,6 +10,9 @@ public static class EventSourcingConstants
 
   public const string AliasBase = "Flensrocker_EventSourcing";
 
+  public const int MappingIdMaxLength = 400;
+  public const int StreamTypeMaxLength = 250;
+
   internal static class DomainResult
   {
     internal const string Base = $"{AliasBase}_DomainResult";

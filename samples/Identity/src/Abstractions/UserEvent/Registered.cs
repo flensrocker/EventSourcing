@@ -1,0 +1,20 @@
+﻿using System.Text.Json.Serialization;
+
+namespace Flensrocker.Identity.Abstractions;
+
+[JsonDerivedType(typeof(Registered), IdentityConstants.UserEvent.Registered)]
+public abstract partial record UserEvent
+{
+  [GenerateSerializer]
+  [Alias(IdentityConstants.UserEvent.Registered)]
+  public sealed record Registered : UserEvent
+  {
+    [Id(0)]
+    [JsonPropertyName("DisplayName")]
+    public required string DisplayName { get; init; }
+
+    [Id(1)]
+    [JsonPropertyName("Email")]
+    public required string Email { get; init; }
+  }
+}

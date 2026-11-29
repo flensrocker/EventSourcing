@@ -1,4 +1,5 @@
-﻿using Flensrocker.EventSourcing.Persistence.EntityFrameworkCore;
+﻿using Flensrocker.EventSourcing.Abstractions;
+using Flensrocker.EventSourcing.Persistence.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -21,9 +22,9 @@ internal class MappingEntityConfiguration(bool excludeFromMigrations) : IEntityT
       e.StreamType,
     });
 
-    builder.Property(e => e.MappingId).HasMaxLength(EntityFrameworkCoreConstants.MaxLengthMappingId);
+    builder.Property(e => e.MappingId).HasMaxLength(EventSourcingConstants.MappingIdMaxLength);
     builder.Property(e => e.TenantId).HasMaxLength(32); // Guid Format "N"
-    builder.Property(e => e.StreamType).HasMaxLength(EntityFrameworkCoreConstants.MaxLengthStreamType);
+    builder.Property(e => e.StreamType).HasMaxLength(EventSourcingConstants.StreamTypeMaxLength);
     builder.Property(e => e.StreamId);
   }
 }
