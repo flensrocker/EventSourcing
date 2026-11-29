@@ -5,11 +5,11 @@ using Flensrocker.Identity.Orleans.Client.Auth;
 namespace Flensrocker.Identity.Orleans.Server.Auth;
 
 // TODO extract logic => Domain
-public class EmailUserMappingGrain(IDomainEventStore<UserEvent> eventStore) : Grain, IEmailUserMappingGrain
+public class AuthGrain(IDomainEventStore<UserEvent> eventStore) : Grain, IAuthGrain
 {
   private readonly IDomainEventStore<UserEvent> _eventStore = eventStore;
 
-  public async Task<DomainResult<EmailUserResponse.SignIn>> SignIn(EmailUserRequest.SignIn request, CancellationToken cancellationToken)
+  public async Task<DomainResult<AuthResponse.SignIn>> SignIn(AuthRequest.SignIn request, CancellationToken cancellationToken)
   {
     var normalizedEmail = this.GetPrimaryKeyString();
     if (normalizedEmail != request.NormalizedEmail)
@@ -22,10 +22,10 @@ public class EmailUserMappingGrain(IDomainEventStore<UserEvent> eventStore) : Gr
     var authView = await _eventStore.ReadStateFromStorage<UserView.Auth>(userId.Value, cancellationToken);
     // TODO check password etc.
 
-    return DomainResult.Success(new EmailUserResponse.SignIn { User = authView.Value.ToUser() });
+    return DomainResult.Success(new AuthResponse.SignIn { User = authView.Value.ToUser() });
   }
 
-  public async Task<DomainResult<EmailUserResponse.SignUp>> SignUp(EmailUserRequest.SignUp request, CancellationToken cancellationToken)
+  public async Task<DomainResult<AuthResponse.SignUp>> SignUp(AuthRequest.SignUp request, CancellationToken cancellationToken)
   {
     var normalizedEmail = this.GetPrimaryKeyString();
     if (normalizedEmail != request.NormalizedEmail)
@@ -57,7 +57,7 @@ public class EmailUserMappingGrain(IDomainEventStore<UserEvent> eventStore) : Gr
         {
           var authView = await _eventStore.ReadStateFromStorage<UserView.Auth>(userId.Value, cancellationToken);
 
-          return DomainResult.Success(new EmailUserResponse.SignUp { User = authView.Value.ToUser() });
+          return DomainResult.Success(new AuthResponse.SignUp { User = authView.Value.ToUser() });
         });
       });
   }

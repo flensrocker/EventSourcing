@@ -3,11 +3,11 @@ using Flensrocker.EventSourcing.Abstractions;
 
 namespace Flensrocker.Identity.Abstractions;
 
-public abstract partial record EmailUserRequest
+public abstract partial record AuthRequest
 {
   [GenerateSerializer]
-  [Alias(IdentityConstants.EmailUserRequest.SignUp)]
-  public sealed record SignUp : EmailUserRequest
+  [Alias(IdentityConstants.AuthRequest.SignUp)]
+  public sealed record SignUp : AuthRequest
   {
     [Id(0)]
     [JsonPropertyName("DisplayName")]
@@ -66,11 +66,11 @@ public abstract partial record EmailUserRequest
   }
 }
 
-public abstract partial record EmailUserResponse
+public abstract partial record AuthResponse
 {
   [GenerateSerializer]
-  [Alias(IdentityConstants.EmailUserResponse.SignUp)]
-  public sealed record SignUp : EmailUserResponse
+  [Alias(IdentityConstants.AuthResponse.SignUp)]
+  public sealed record SignUp : AuthResponse
   {
     [Id(0)]
     [JsonPropertyName("User")]

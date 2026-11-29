@@ -12,7 +12,7 @@ public static class IdentityOrleansClientExtensions
     public IServiceCollection AddIdentityOrleansClient()
     {
       services.AddCommandHandlerGrain<UserCommand>();
-      services.AddMappingGrain<IEmailUserMappingGrain>();
+      services.AddMappingGrain<IAuthGrain>();
 
       return services;
     }

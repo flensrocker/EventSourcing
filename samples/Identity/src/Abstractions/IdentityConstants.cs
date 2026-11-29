@@ -15,16 +15,16 @@ public static class IdentityConstants
 
   public const int UserDisplayNameMaxLength = 100;
 
-  public static class EmailUserRequest
+  public static class AuthRequest
   {
-    public const string Base = $"{Module}_EmailUserRequest";
+    public const string Base = $"{Module}_AuthRequest";
     public const string SignIn = $"{Base}_SignIn";
     public const string SignUp = $"{Base}_SignUp";
   }
 
-  public static class EmailUserResponse
+  public static class AuthResponse
   {
-    public const string Base = $"{Module}_EmailUserResponse";
+    public const string Base = $"{Module}_AuthResponse";
     public const string SignIn = $"{Base}_SignIn";
     public const string SignUp = $"{Base}_SignUp";
   }

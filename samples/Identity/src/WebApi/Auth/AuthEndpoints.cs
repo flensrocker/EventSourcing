@@ -34,7 +34,7 @@ public static class AuthEndpoints
       builder
         .MapPost("sign-in", static async (HttpContext context, [FromBody] SignInDto dto) =>
         {
-          return await EmailUserRequest
+          return await AuthRequest
             .SignIn.Create(
               email: dto.Email,
               authMethod: IdentityConstants.AuthMethodPassword, // TODO
@@ -42,7 +42,7 @@ public static class AuthEndpoints
             )
             .Pipe(async request =>
               await context
-                .RequestServices.GetRequiredKeyedService<IEmailUserMappingGrain>(request.NormalizedEmail)
+                .RequestServices.GetRequiredKeyedService<IAuthGrain>(request.NormalizedEmail)
                 .SignIn(request, context.RequestAborted)
             )
             .Pipe(async signInResult =>
@@ -73,7 +73,7 @@ public static class AuthEndpoints
       builder
         .MapPost("sign-up", static async (HttpContext context, [FromBody] SignUpDto dto) =>
         {
-          return await EmailUserRequest
+          return await AuthRequest
             .SignUp.Create(
               displayName: dto.DisplayName,
               email: dto.Email,
@@ -82,7 +82,7 @@ public static class AuthEndpoints
             )
             .Pipe(async request =>
               await context
-                .RequestServices.GetRequiredKeyedService<IEmailUserMappingGrain>(request.NormalizedEmail)
+                .RequestServices.GetRequiredKeyedService<IAuthGrain>(request.NormalizedEmail)
                 .SignUp(request, context.RequestAborted)
             )
             .Pipe(async signUpResult =>
