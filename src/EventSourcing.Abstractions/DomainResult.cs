@@ -38,6 +38,8 @@ public static class DomainResult
 
   public static DomainResult<T> Success<T>(T value) => new DomainResult<T>.Success { Value = value };
 
+  public static readonly DomainResult<object?> Ok = new DomainResult<object?>.Success { Value = null };
+
   public struct Unauthorized { }
 
   public struct ValidationProblem
@@ -73,6 +75,32 @@ public static class DomainResult
     }
 
     public ValidationProblem AddError(string key, string message) => AddError(key, [message]);
+  }
+
+  public static DomainResult<object?> TryCatch(Action operation)
+  {
+    try
+    {
+      operation();
+      return Ok;
+    }
+    catch (Exception ex)
+    {
+      return new DomainResult<object?>.InternalError { Message = ex.Message };
+    }
+  }
+
+  public static async Task<DomainResult<object?>> TryCatch(Func<Task> operation)
+  {
+    try
+    {
+      await operation().ConfigureAwait(false);
+      return Ok;
+    }
+    catch (Exception ex)
+    {
+      return new DomainResult<object?>.InternalError { Message = ex.Message };
+    }
   }
 
   public static DomainResult<T> TryCatch<T>(Func<T> operation)

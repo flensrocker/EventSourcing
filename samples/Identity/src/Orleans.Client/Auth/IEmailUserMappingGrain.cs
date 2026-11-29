@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Flensrocker.EventSourcing.Abstractions;
 using Flensrocker.Identity.Abstractions;
 
 namespace Flensrocker.Identity.Orleans.Client.Auth;
@@ -58,10 +59,48 @@ public abstract record EmailUserRequest
     public required string Email { get; init; }
 
     [Id(2)]
-    public required string AuthMethod { get; init; }
+    public required string NormalizedEmail { get; init; }
 
     [Id(3)]
+    public required string AuthMethod { get; init; }
+
+    [Id(4)]
     public required string Secret { get; init; }
+
+    private const string _errorTitle = "Invalid 'SignUp' request";
+    private const string _errorDetail = "You cannot sign up.";
+
+    public static DomainResult<SignUp> Create(string? displayName, string? email, string? authMethod, string? secret)
+    {
+      // TODO aggreagte all errors
+      return IdentityExtensions
+        .ValidateDisplayName(displayName, _errorTitle, _errorDetail, nameof(DisplayName))
+        .Pipe(validatedDisplayName =>
+          IdentityExtensions
+            .ValidateEmail(email, _errorTitle, _errorDetail, nameof(Email))
+            .Pipe(
+              (validatedEmail) =>
+                IdentityExtensions
+                  .ValidateAuthMethod(authMethod, _errorTitle, _errorDetail, nameof(AuthMethod))
+                  .Pipe(validatedAuthMethod =>
+                    IdentityExtensions
+                      .ValidateSecret(validatedAuthMethod, secret, _errorTitle, _errorDetail, nameof(Secret))
+                      .Pipe(validatedSecret =>
+                        DomainResult.Success(
+                          new SignUp
+                          {
+                            DisplayName = validatedDisplayName,
+                            Email = validatedEmail.Email,
+                            NormalizedEmail = validatedEmail.NormalizedEmail,
+                            AuthMethod = validatedAuthMethod,
+                            Secret = validatedSecret,
+                          }
+                        )
+                      )
+                  )
+            )
+        );
+    }
   }
 }
 
@@ -87,7 +126,7 @@ public abstract record EmailUserResponse
   public sealed record SignIn : EmailUserResponse
   {
     [Id(0)]
-    public required ClaimsPrincipal User { get; init; }
+    public required User User { get; init; }
   }
 
   [GenerateSerializer]
@@ -95,7 +134,7 @@ public abstract record EmailUserResponse
   public sealed record SignUp : EmailUserResponse
   {
     [Id(0)]
-    public required ClaimsPrincipal User { get; init; }
+    public required User User { get; init; }
   }
 }
 

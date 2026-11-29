@@ -1,15 +1,19 @@
-﻿namespace Flensrocker.Identity.Abstractions;
+﻿using System.Collections.Immutable;
+
+namespace Flensrocker.Identity.Abstractions;
 
 public static class IdentityConstants
 {
   public const string Module = "Identity";
 
-  public const int UserDisplayNameMaxLength = 100;
+  public const int AuthPasswordMinLength = 10;
 
-  public const string AuthMethodEmailCode = "EmailCode";
-
+  // public const string AuthMethodEmailCode = "EmailCode";
   // public const string AuthMethodPasskey = "Passkey";
   public const string AuthMethodPassword = "Password";
+  public static readonly ImmutableHashSet<string> AllowedAuthMethods = [AuthMethodPassword];
+
+  public const int UserDisplayNameMaxLength = 100;
 
   public static class UserCommand
   {
@@ -29,5 +33,6 @@ public static class IdentityConstants
   {
     public const string Base = $"{Module}_UserView";
     public const string KnockOn = $"{Base}_KnockOn";
+    public const string SignUp = $"{Base}_SignUp";
   }
 }

@@ -47,4 +47,14 @@ public static class UserExtensions
       };
     }
   }
+
+  extension(User user)
+  {
+    public ClaimsPrincipal ToClaimsPrincipal(string authenticationScheme)
+    {
+      Claim[] claims = [new(ClaimTypes.NameIdentifier, user.UserId.ToString()), .. user.Claims.Select(c => new Claim(c.Type, c.Value))];
+      var claimsIdentity = new ClaimsIdentity(claims, authenticationScheme);
+      return new ClaimsPrincipal(claimsIdentity);
+    }
+  }
 }

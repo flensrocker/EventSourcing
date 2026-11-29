@@ -36,5 +36,5 @@ Content-Type: application/json
 {
   "DisplayName": "User 1",
   "Email": "user1@flensrocker.de",
-  "Secret": "..."
+  "Secret": "... SECRET ..."
 }

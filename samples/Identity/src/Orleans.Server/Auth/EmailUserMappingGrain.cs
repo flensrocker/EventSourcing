@@ -4,6 +4,7 @@ using Flensrocker.Identity.Orleans.Client.Auth;
 
 namespace Flensrocker.Identity.Orleans.Server.Auth;
 
+// TODO extract logic => Domain
 public class EmailUserMappingGrain(IDomainEventStore<UserEvent> eventStore) : Grain, IEmailUserMappingGrain
 {
   private readonly IDomainEventStore<UserEvent> _eventStore = eventStore;
@@ -37,6 +38,36 @@ public class EmailUserMappingGrain(IDomainEventStore<UserEvent> eventStore) : Gr
 
   public async Task<DomainResult<EmailUserResponse.SignUp>> SignUp(EmailUserRequest.SignUp request, CancellationToken cancellationToken)
   {
-    return new DomainResult.InternalError("Not Implemented");
+    var normalizedEmail = this.GetPrimaryKeyString();
+
+    return await UserCommand
+      .Register.Create(displayName: request.DisplayName, email: request.Email)
+      .Pipe(async command =>
+      {
+        var userId = await _eventStore.ReadMapping(normalizedEmail, null, cancellationToken);
+        if (userId.HasValue)
+        {
+          var signUpView = await _eventStore.ReadStateFromStorage<UserView.SignUp>(userId.Value, cancellationToken);
+          if (signUpView.Value.Version > 0)
+            return new DomainResult.BadRequest("Signing up with this email is not possible.");
+        }
+        else
+        {
+          userId = Guid.CreateVersion7();
+          if (!await _eventStore.StoreMapping(normalizedEmail, null, userId.Value, cancellationToken))
+            return new DomainResult.InternalError("Something went wrong!");
+        }
+
+        var commandResult = await ServiceProvider.ExecuteCommandAsync<UserCommand>(userId.Value, command);
+        if (!commandResult.IsSuccess())
+          await _eventStore.ClearMapping(normalizedEmail, null, cancellationToken);
+
+        return await commandResult.Pipe(async _ =>
+        {
+          var signUpView = await _eventStore.ReadStateFromStorage<UserView.SignUp>(userId.Value, cancellationToken);
+
+          return DomainResult.Success(new EmailUserResponse.SignUp { User = signUpView.Value.ToUser() });
+        });
+      });
   }
 }

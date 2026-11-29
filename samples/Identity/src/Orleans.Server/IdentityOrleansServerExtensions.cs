@@ -1,4 +1,7 @@
-﻿namespace Flensrocker.Identity.Orleans.Server;
+﻿using Flensrocker.EventSourcing.Orleans.Abstractions;
+using Flensrocker.Identity.Abstractions;
+
+namespace Flensrocker.Identity.Orleans.Server;
 
 public static class IdentityOrleansServerExtensions
 {
@@ -6,6 +9,8 @@ public static class IdentityOrleansServerExtensions
   {
     public ISiloBuilder AddIdentityOrleans()
     {
+      siloBuilder.Services.AddCommandHandlerGrain<UserCommand>();
+
       return siloBuilder;
     }
   }

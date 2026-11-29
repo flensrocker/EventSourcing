@@ -18,6 +18,7 @@ public static class DomainResultAspNetCoreExtensions
         DomainResult<T>.InternalError r => TypedResults.InternalServerError(r.Message),
         DomainResult<T>.NotFound r => TypedResults.NotFound(r.Message),
         DomainResult<T>.Success r when !string.IsNullOrWhiteSpace(createdUri) => TypedResults.Created(createdUri, r.Value),
+        DomainResult<T>.Success r when r.Value is null => TypedResults.Ok(),
         DomainResult<T>.Success r => TypedResults.Ok(r.Value),
         DomainResult<T>.Unauthorized r => TypedResults.Unauthorized(),
         DomainResult<T>.ValidationProblem r => TypedResults.ValidationProblem(title: r.Title, detail: r.Detail, errors: r.Errors),

@@ -1,4 +1,5 @@
 ﻿using System.Security.Claims;
+using Flensrocker.EventSourcing.Abstractions;
 using Flensrocker.EventSourcing.Extensions.AspNetCore;
 using Flensrocker.Identity.Abstractions;
 using Flensrocker.Identity.Orleans.Client.Auth;
@@ -112,9 +113,30 @@ public static class IdentityWebApiExtensions
         .AllowAnonymous();
 
       authGroup
-        .MapPost("signup", static async (HttpContext context, [FromBody] AuthSignUpDto request) =>
+        .MapPost("signup", static async (HttpContext context, [FromBody] AuthSignUpDto dto) =>
         {
-          return TypedResults.InternalServerError("Not Implemented");
+          var authenticationScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+
+          return await EmailUserRequest
+            .SignUp.Create(
+              displayName: dto.DisplayName,
+              email: dto.Email,
+              authMethod: IdentityConstants.AuthMethodPassword, // TODO
+              secret: dto.Secret
+            )
+            .Pipe(async request =>
+              await context
+                .RequestServices.GetRequiredKeyedService<IEmailUserMappingGrain>(request.NormalizedEmail)
+                .SignUp(request, context.RequestAborted)
+            )
+            .Pipe(async signUpResult =>
+              await DomainResult.TryCatch(async () =>
+              {
+                var authProperties = new AuthenticationProperties { IsPersistent = true };
+                await context.SignInAsync(authenticationScheme, signUpResult.User.ToClaimsPrincipal(authenticationScheme), authProperties);
+              })
+            )
+            .ToTypedResult();
         })
         .AllowAnonymous();
 

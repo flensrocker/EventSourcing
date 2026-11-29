@@ -1,4 +1,5 @@
 ﻿using Flensrocker.EventSourcing.Orleans.Abstractions;
+using Flensrocker.Identity.Abstractions;
 using Flensrocker.Identity.Orleans.Client.Auth;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -10,6 +11,7 @@ public static class IdentityOrleansClientExtensions
   {
     public IServiceCollection AddIdentityOrleansClient()
     {
+      services.AddCommandHandlerGrain<UserCommand>();
       services.AddMappingGrain<IEmailUserMappingGrain>();
 
       return services;
