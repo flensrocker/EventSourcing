@@ -1,5 +1,6 @@
 ﻿using Flensrocker.EventSourcing.Abstractions;
 using Flensrocker.Identity.Abstractions;
+using Flensrocker.Identity.Abstractions.Auth;
 using Flensrocker.Identity.Domain.Auth;
 using Microsoft.Extensions.DependencyInjection;
 

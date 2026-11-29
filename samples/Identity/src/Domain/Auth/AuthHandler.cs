@@ -1,5 +1,6 @@
 using Flensrocker.EventSourcing.Abstractions;
 using Flensrocker.Identity.Abstractions;
+using Flensrocker.Identity.Abstractions.Auth;
 
 namespace Flensrocker.Identity.Domain.Auth;
 

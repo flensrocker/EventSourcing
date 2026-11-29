@@ -1,4 +1,4 @@
-namespace Flensrocker.Identity.Abstractions;
+namespace Flensrocker.Identity.Abstractions.Auth;
 
 public interface IAuthHandler
 {

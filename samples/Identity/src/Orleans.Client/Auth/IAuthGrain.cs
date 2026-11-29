@@ -1,4 +1,4 @@
-using Flensrocker.Identity.Abstractions;
+using Flensrocker.Identity.Abstractions.Auth;
 
 namespace Flensrocker.Identity.Orleans.Client.Auth;
 
