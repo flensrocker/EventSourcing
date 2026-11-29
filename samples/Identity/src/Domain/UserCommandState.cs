@@ -5,7 +5,7 @@ using Flensrocker.Identity.Abstractions;
 namespace Flensrocker.Identity.Domain;
 
 [GenerateSerializer]
-[Alias("Identity_UserCommandState")]
+[Alias($"{IdentityConstants.UserCommand.Base}State")]
 public sealed class UserCommandState : IDomainEventVersionable, IUserEventProjectable
 {
   [Id(0)]

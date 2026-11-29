@@ -4,7 +4,7 @@ using Flensrocker.ToDo.Abstractions.Tasks;
 namespace Flensrocker.ToDo.Domain.Tasks;
 
 [GenerateSerializer]
-[Alias("ToDo_TaskCommandState")]
+[Alias($"{TaskConstants.TaskCommand.Base}State")]
 public sealed class TaskCommandState : IDomainEventVersionable, ITaskEventProjectable
 {
   [Id(0)]

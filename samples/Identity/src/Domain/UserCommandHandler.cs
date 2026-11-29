@@ -32,7 +32,7 @@ internal sealed class UserCommandHandler : ICommandHandler<UserEvent, UserComman
   {
     return command switch
     {
-      _ when state.Version > 0 => new DomainResult.NotFound("The user is already registered."),
+      _ when state.Version > 0 => new DomainResult.BadRequest("The user is already registered."),
       _ => (UserEvent[])[new UserEvent.Registered { DisplayName = command.DisplayName, Email = command.Email }],
     };
   }

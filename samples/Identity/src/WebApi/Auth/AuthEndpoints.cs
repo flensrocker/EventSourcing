@@ -45,17 +45,7 @@ public static class AuthEndpoints
                 .RequestServices.GetRequiredKeyedService<IAuthGrain>(request.NormalizedEmail)
                 .SignIn(request, context.RequestAborted)
             )
-            .Pipe(async signInResult =>
-            {
-              var authProperties = new AuthenticationProperties { IsPersistent = true };
-              await context.SignInAsync(
-                IdentityWebApiConstants.AuthenticationScheme,
-                signInResult.User.ToClaimsPrincipal(IdentityWebApiConstants.AuthenticationScheme),
-                authProperties
-              );
-
-              return DomainResult.Ok;
-            })
+            .Pipe(async result => await SignIn(context, result.User))
             .ToTypedResult();
         })
         .AllowAnonymous();
@@ -85,22 +75,25 @@ public static class AuthEndpoints
                 .RequestServices.GetRequiredKeyedService<IAuthGrain>(request.NormalizedEmail)
                 .SignUp(request, context.RequestAborted)
             )
-            .Pipe(async signUpResult =>
-            {
-              var authProperties = new AuthenticationProperties { IsPersistent = true };
-              await context.SignInAsync(
-                IdentityWebApiConstants.AuthenticationScheme,
-                signUpResult.User.ToClaimsPrincipal(IdentityWebApiConstants.AuthenticationScheme),
-                authProperties
-              );
-
-              return DomainResult.Ok;
-            })
+            .Pipe(async result => await SignIn(context, result.User))
             .ToTypedResult();
         })
         .AllowAnonymous();
 
       return builder;
     }
+  }
+
+  private static async Task<DomainResult<object?>> SignIn(HttpContext context, User user)
+  {
+    var authProperties = new AuthenticationProperties { IsPersistent = true };
+
+    await context.SignInAsync(
+      IdentityWebApiConstants.AuthenticationScheme,
+      user.ToClaimsPrincipal(IdentityWebApiConstants.AuthenticationScheme),
+      authProperties
+    );
+
+    return DomainResult.Ok;
   }
 }
