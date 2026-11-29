@@ -17,9 +17,10 @@ public static class ToDoWebApiExtensions
     }
   }
 
-  extension(IEndpointRouteBuilder builder)
+  extension<TBuilder>(TBuilder builder)
+    where TBuilder : IEndpointRouteBuilder
   {
-    public IEndpointRouteBuilder MapToDo()
+    public TBuilder MapToDo()
     {
       builder.MapGroup(ToDoRoutes.TaskRoute).MapTasks(ToDoRoutes.TaskRoute);
 

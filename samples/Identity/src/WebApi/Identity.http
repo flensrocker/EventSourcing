@@ -2,8 +2,8 @@
 @port=5188
 
 ###
-# @name signin
-POST http://{{host}}:{{port}}/api/identity/auth/signin
+# @name signIn
+POST http://{{host}}:{{port}}/api/identity/auth/sign-in
 Content-Type: application/json
 
 {
@@ -12,16 +12,16 @@ Content-Type: application/json
 }
 
 ###
-# @name signout
-PUT http://{{host}}:{{port}}/api/identity/auth/signout
+# @name signOut
+PUT http://{{host}}:{{port}}/api/identity/auth/sign-out
 Content-Type: application/json
 
 {
 }
 
 ###
-# @name signup
-POST http://{{host}}:{{port}}/api/identity/auth/signup
+# @name signUp
+POST http://{{host}}:{{port}}/api/identity/auth/sign-up
 Content-Type: application/json
 
 {
