@@ -1,0 +1,5 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\src\EventSourcing.Abstractions\Flensrocker.EventSourcing.Abstractions.csproj" />
+  </ItemGroup>
+</Project>

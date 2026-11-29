@@ -1,4 +1,5 @@
 ﻿using System.Security.Claims;
+using Flensrocker.EventSourcing.Extensions.AspNetCore;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
@@ -41,7 +42,7 @@ public static class IdentityWebApiExtensions
       app.UseAuthentication();
       app.UseAuthorization();
 
-      app.UseMiddleware<CurrentUserMiddleware>();
+      app.UseCurrentUser();
 
       return app;
     }

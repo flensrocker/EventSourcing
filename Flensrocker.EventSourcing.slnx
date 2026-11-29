@@ -11,6 +11,10 @@
   <Folder Name="/samples/" />
   <Folder Name="/samples/Identity/" />
   <Folder Name="/samples/Identity/src/">
+    <Project Path="samples/Identity/src/Abstractions/Flensrocker.Identity.Abstractions.csproj" />
+    <Project Path="samples/Identity/src/Domain/Flensrocker.Identity.Domain.csproj" />
+    <Project Path="samples/Identity/src/Orleans.Client/Flensrocker.Identity.Orleans.Client.csproj" />
+    <Project Path="samples/Identity/src/Orleans.Server/Flensrocker.Identity.Orleans.Server.csproj" />
     <Project Path="samples/Identity/src/WebApi/Flensrocker.Identity.WebApi.csproj" />
   </Folder>
   <Folder Name="/samples/Measure/" />
