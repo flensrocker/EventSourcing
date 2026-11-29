@@ -2,22 +2,13 @@
 @port=5188
 
 ###
-# @name knockon
-POST http://{{host}}:{{port}}/api/identity/auth/knockon
-Content-Type: application/json
-
-{
-  "Email": "user1@flensrocker.de"
-}
-
-###
 # @name signin
 POST http://{{host}}:{{port}}/api/identity/auth/signin
 Content-Type: application/json
 
 {
   "Email": "user1@flensrocker.de",
-  "Secret": "..."
+  "Secret": "... SECRET ..."
 }
 
 ###

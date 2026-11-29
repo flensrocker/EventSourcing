@@ -16,5 +16,7 @@ public abstract partial record UserEvent
     [Id(1)]
     [JsonPropertyName("Email")]
     public required string Email { get; init; }
+
+    // TODO PasswordHash
   }
 }

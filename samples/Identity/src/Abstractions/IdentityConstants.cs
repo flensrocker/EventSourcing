@@ -32,7 +32,6 @@ public static class IdentityConstants
   public static class UserView
   {
     public const string Base = $"{Module}_UserView";
-    public const string KnockOn = $"{Base}_KnockOn";
     public const string SignUp = $"{Base}_SignUp";
   }
 }

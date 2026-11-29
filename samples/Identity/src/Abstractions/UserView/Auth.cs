@@ -7,8 +7,8 @@ namespace Flensrocker.Identity.Abstractions;
 public abstract partial record UserView
 {
   [GenerateSerializer]
-  [Alias(IdentityConstants.UserView.KnockOn)]
-  public sealed record KnockOn : UserView, IDomainEventVersionable, IUserEventProjectable
+  [Alias(IdentityConstants.UserView.SignUp)]
+  public sealed record Auth : UserView, IDomainEventVersionable, IUserEventProjectable
   {
     [Id(0)]
     [JsonInclude]
@@ -20,20 +20,17 @@ public abstract partial record UserView
 
     [Id(2)]
     [JsonInclude]
-    public bool IsRegistered { get; internal set; }
+    public string DisplayName { get; internal set; } = "";
 
     [Id(3)]
     [JsonInclude]
-    public ImmutableHashSet<string> ConfirmedNormalizedEmails { get; internal set; } = [];
+    public ImmutableHashSet<UserClaim> AdditionalClaims { get; internal set; } = [];
 
-    void IUserEventProjectable.Apply(DomainEventMetadata metadata, UserEvent.Confirmed payload)
-    {
-      ConfirmedNormalizedEmails = ConfirmedNormalizedEmails.Add(IdentityExtensions.NormalizeEmail(payload.Email));
-    }
+    void IUserEventProjectable.Apply(DomainEventMetadata metadata, UserEvent.Confirmed payload) { }
 
     void IUserEventProjectable.Apply(DomainEventMetadata metadata, UserEvent.Registered payload)
     {
-      IsRegistered = true;
+      DisplayName = payload.DisplayName;
     }
 
     public void Apply(DomainEvent @event)

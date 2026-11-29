@@ -117,7 +117,7 @@ public static class IdentityExtensions
     };
   }
 
-  extension(UserView.SignUp signUp)
+  extension(UserView.Auth signUp)
   {
     public User ToUser()
     {

@@ -1,38 +1,15 @@
-using System.Security.Claims;
 using Flensrocker.EventSourcing.Abstractions;
 using Flensrocker.Identity.Abstractions;
 
 namespace Flensrocker.Identity.Orleans.Client.Auth;
+
+// TODO move to Abstractions
 
 [GenerateSerializer]
 [Alias($"{IdentityConstants.Module}_EmailUserRequest")]
 public abstract record EmailUserRequest
 {
   private EmailUserRequest() { }
-
-  [GenerateSerializer]
-  [Alias($"{IdentityConstants.Module}_EmailUserRequest_KnockOn")]
-  public sealed record KnockOn : EmailUserRequest
-  {
-    [Id(0)]
-    public required string Email { get; init; }
-
-    [Id(1)]
-    public required string NormalizedEmail { get; init; }
-
-    private const string _errorTitle = "Invalid 'KnockOn' request";
-    private const string _errorDetail = "You cannot knock on.";
-
-    public static DomainResult<KnockOn> Create(string? email)
-    {
-      return IdentityExtensions
-        .ValidateEmail(email, _errorTitle, _errorDetail, nameof(Email))
-        .Pipe(
-          (validatedEmail) =>
-            DomainResult.Success(new KnockOn { Email = validatedEmail.Email, NormalizedEmail = validatedEmail.NormalizedEmail })
-        );
-    }
-  }
 
   [GenerateSerializer]
   [Alias($"{IdentityConstants.Module}_EmailUserRequest_SignIn")]
@@ -42,10 +19,43 @@ public abstract record EmailUserRequest
     public required string Email { get; init; }
 
     [Id(1)]
-    public required string AuthMethod { get; init; }
+    public required string NormalizedEmail { get; init; }
 
     [Id(2)]
+    public required string AuthMethod { get; init; }
+
+    [Id(3)]
     public required string Secret { get; init; }
+
+    private const string _errorTitle = "Invalid 'SignIn' request";
+    private const string _errorDetail = "You cannot sign in.";
+
+    public static DomainResult<SignIn> Create(string? email, string? authMethod, string? secret)
+    {
+      // TODO aggreagte all errors
+      return IdentityExtensions
+        .ValidateEmail(email, _errorTitle, _errorDetail, nameof(Email))
+        .Pipe(
+          (validatedEmail) =>
+            IdentityExtensions
+              .ValidateAuthMethod(authMethod, _errorTitle, _errorDetail, nameof(AuthMethod))
+              .Pipe(validatedAuthMethod =>
+                IdentityExtensions
+                  .ValidateSecret(validatedAuthMethod, secret, _errorTitle, _errorDetail, nameof(Secret))
+                  .Pipe(validatedSecret =>
+                    DomainResult.Success(
+                      new SignIn
+                      {
+                        Email = validatedEmail.Email,
+                        NormalizedEmail = validatedEmail.NormalizedEmail,
+                        AuthMethod = validatedAuthMethod,
+                        Secret = validatedSecret,
+                      }
+                    )
+                  )
+              )
+        );
+    }
   }
 
   [GenerateSerializer]
@@ -111,17 +121,6 @@ public abstract record EmailUserResponse
   private EmailUserResponse() { }
 
   [GenerateSerializer]
-  [Alias($"{IdentityConstants.Module}_EmailUserResponse_KnockOn")]
-  public sealed record KnockOn : EmailUserResponse
-  {
-    [Id(0)]
-    public required bool IsRegistered { get; init; }
-
-    [Id(1)]
-    public required string[] AuthMethods { get; init; }
-  }
-
-  [GenerateSerializer]
   [Alias($"{IdentityConstants.Module}_EmailUserResponse_SignIn")]
   public sealed record SignIn : EmailUserResponse
   {
@@ -142,8 +141,6 @@ public abstract record EmailUserResponse
 // TODO need better name, maybe shape like ICommandHandlerGrain?
 public interface IEmailUserMappingGrain : IGrainWithStringKey
 {
-  Task<DomainResult<EmailUserResponse.KnockOn>> KnockOn(EmailUserRequest.KnockOn request, CancellationToken cancellationToken);
   Task<DomainResult<EmailUserResponse.SignIn>> SignIn(EmailUserRequest.SignIn request, CancellationToken cancellationToken);
-  Task SignOut(CancellationToken cancellationToken);
   Task<DomainResult<EmailUserResponse.SignUp>> SignUp(EmailUserRequest.SignUp request, CancellationToken cancellationToken);
 }
