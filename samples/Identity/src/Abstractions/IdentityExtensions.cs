@@ -1,4 +1,5 @@
 ﻿using System.Security.Claims;
+using EmailValidation;
 using Flensrocker.EventSourcing.Abstractions;
 using MimeKit;
 
@@ -43,8 +44,6 @@ public static class IdentityExtensions
     return displayName;
   }
 
-  private static readonly char[] _invalidEmailCharacters = ['\r', '\n', '\t', ' ', ',', ';'];
-
   public static DomainResult<(string Email, string NormalizedEmail)> ValidateEmail(
     string? email,
     string errorTitle,
@@ -56,8 +55,8 @@ public static class IdentityExtensions
 
     if (string.IsNullOrWhiteSpace(email))
       return new DomainResult.ValidationProblem(errorTitle, errorDetail, errorKey, "The email is required.");
-    if (email.IndexOfAny(_invalidEmailCharacters) >= 0)
-      return new DomainResult.ValidationProblem(errorTitle, errorDetail, errorKey, "The email contains invalid characters.");
+    if (!EmailValidator.Validate(email, true, true))
+      return new DomainResult.ValidationProblem(errorTitle, errorDetail, errorKey, "The email is not valid.");
 
     var normalizedEmail = NormalizeEmail(email);
     if (normalizedEmail.Length > EventSourcingConstants.MappingIdMaxLength)
@@ -117,13 +116,13 @@ public static class IdentityExtensions
     };
   }
 
-  extension(UserView.Auth signUp)
+  extension(UserView.Auth authView)
   {
     public User ToUser()
     {
-      UserClaim[] claims = [new() { Type = ClaimTypes.Name, Value = signUp.DisplayName }, .. signUp.AdditionalClaims];
+      UserClaim[] claims = [new() { Type = ClaimTypes.Name, Value = authView.DisplayName }, .. authView.AdditionalClaims];
 
-      return new User { UserId = signUp.UserId, Claims = claims };
+      return new User { UserId = authView.UserId, Claims = claims };
     }
   }
 }
