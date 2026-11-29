@@ -24,11 +24,11 @@ public abstract partial record UserView
 
     [Id(3)]
     [JsonInclude]
-    public ImmutableHashSet<string> ConfirmedEmails { get; internal set; } = [];
+    public ImmutableHashSet<string> ConfirmedNormalizedEmails { get; internal set; } = [];
 
     void IUserEventProjectable.Apply(DomainEventMetadata metadata, UserEvent.Confirmed payload)
     {
-      ConfirmedEmails = ConfirmedEmails.Add(payload.Email);
+      ConfirmedNormalizedEmails = ConfirmedNormalizedEmails.Add(IdentityExtensions.NormalizeEmail(payload.Email));
     }
 
     void IUserEventProjectable.Apply(DomainEventMetadata metadata, UserEvent.Registered payload)

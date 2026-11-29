@@ -76,12 +76,9 @@ public abstract record EmailUserResponse
   public sealed record KnockOn : EmailUserResponse
   {
     [Id(0)]
-    public required Guid UserId { get; init; }
-
-    [Id(1)]
     public required bool IsRegistered { get; init; }
 
-    [Id(2)]
+    [Id(1)]
     public required string[] AuthMethods { get; init; }
   }
 

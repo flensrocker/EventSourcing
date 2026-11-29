@@ -210,6 +210,18 @@ internal partial class EntityFrameworkCoreDomainEventStore<TEventBase, TDbContex
     return streamId;
   }
 
+  async Task IDomainEventStore<TEventBase>.ClearMapping(string mappingId, Guid? tenantId, CancellationToken cancellationToken)
+  {
+    await using var dbContext = await _dbContextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+
+    var dbTenantId = MappingExtensions.MapGuidToString(tenantId);
+    await dbContext
+      .Set<MappingEntity>()
+      .Where(m => m.MappingId == mappingId && m.TenantId == dbTenantId && m.StreamType == StreamType)
+      .ExecuteDeleteAsync(cancellationToken)
+      .ConfigureAwait(false);
+  }
+
   [LoggerMessage(
     LogLevel.Error,
     Message = "Failure in applying updates to storage for events of type {StreamType}, stream-id {StreamId} and expected version {ExpectedVersion}: insert only {InsertedCount} instead of {ExpectedCount}"

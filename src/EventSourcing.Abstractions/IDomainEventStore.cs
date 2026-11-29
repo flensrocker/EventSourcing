@@ -29,4 +29,5 @@ public interface IDomainEventStore<TEventBase>
 
   /// <returns><c>null</c> if the mapping does not exist</returns>
   Task<Guid?> ReadMapping(string mappingId, Guid? tenantId, CancellationToken cancellationToken);
+  Task ClearMapping(string mappingId, Guid? tenantId, CancellationToken cancellationToken);
 }

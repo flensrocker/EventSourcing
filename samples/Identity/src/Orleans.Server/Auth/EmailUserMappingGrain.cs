@@ -12,31 +12,20 @@ public class EmailUserMappingGrain(IDomainEventStore<UserEvent> eventStore) : Gr
   {
     var normalizedEmail = this.GetPrimaryKeyString();
     var isRegistered = false;
-    string[] authMethods = [IdentityConstants.AuthMethodPassword];
+    HashSet<string> authMethods = [IdentityConstants.AuthMethodPassword];
 
     var userId = await _eventStore.ReadMapping(normalizedEmail, null, cancellationToken);
-    if (!userId.HasValue)
-    {
-      userId = Guid.CreateVersion7();
-
-      if (!await _eventStore.StoreMapping(normalizedEmail, null, userId.Value, cancellationToken))
-        return new DomainResult.InternalError("Something went wrong!");
-    }
-    else
+    if (userId.HasValue)
     {
       var knockOnView = await _eventStore.ReadStateFromStorage<UserView.KnockOn>(userId.Value, cancellationToken);
 
       isRegistered = knockOnView.Value.IsRegistered;
-      if (knockOnView.Value.ConfirmedEmails.Count > 0)
-        authMethods = [.. authMethods, IdentityConstants.AuthMethodEmailCode];
+      // TODO when to allow EmailCode? maybe => Unregistered || EmailIsConfirmed
+      // if (!isRegistered || knockOnView.Value.ConfirmedNormalizedEmails.Contains(normalizedEmail))
+      //   authMethods.Add(IdentityConstants.AuthMethodEmailCode);
     }
 
-    return new EmailUserResponse.KnockOn
-    {
-      UserId = userId.Value,
-      IsRegistered = isRegistered,
-      AuthMethods = authMethods,
-    };
+    return new EmailUserResponse.KnockOn { IsRegistered = isRegistered, AuthMethods = authMethods.ToArray() };
   }
 
   public async Task<DomainResult<EmailUserResponse.SignIn>> SignIn(EmailUserRequest.SignIn request, CancellationToken cancellationToken)
