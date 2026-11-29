@@ -1,5 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <PackageReference Include="MimeKit" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\..\..\src\EventSourcing.Abstractions\Flensrocker.EventSourcing.Abstractions.csproj" />
   </ItemGroup>
 </Project>

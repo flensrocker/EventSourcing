@@ -3,6 +3,8 @@ using Flensrocker.EventSourcing.Extensions.AspNetCore;
 using Flensrocker.EventSourcing.Orleans.Abstractions;
 using Flensrocker.EventSourcing.Persistence.EntityFrameworkCore;
 using Flensrocker.EventSourcing.Persistence.PostgreSQL;
+using Flensrocker.Identity.Abstractions;
+using Flensrocker.Identity.Persistence.PostgreSQL;
 using Flensrocker.Identity.WebApi;
 using Flensrocker.Measure.Orleans.Abstractions;
 using Flensrocker.Measure.Orleans.Server;
@@ -20,13 +22,18 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 
-var globalJsonOptions = new EventSourcingJsonSerializerOptions().AddAspNetCoreJsonOptions().AddMeasureJsonOptions().AddToDoJsonOptions();
+var globalJsonOptions = new EventSourcingJsonSerializerOptions()
+  .AddAspNetCoreJsonOptions()
+  .AddIdentityJsonOptions()
+  .AddMeasureJsonOptions()
+  .AddToDoJsonOptions();
 
 builder.AddKeyedRedisClient(ServiceKeys.OrleansClustering);
 
 builder.Services.AddFlensrockerEventSourcingCore(globalJsonOptions);
 builder
   .Services.AddPostgreSQLDomainEventStore(() => new EntityFrameworkCoreDomainEventStoreOptions { ConnectionName = ServiceKeys.PostgresDb })
+  .ForIdentityEvents()
   .ForToDoEvents();
 
 builder.Services.AddIdentityWebApi();

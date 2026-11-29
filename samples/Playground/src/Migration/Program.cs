@@ -1,6 +1,8 @@
 ﻿using Flensrocker.EventSourcing.Abstractions;
 using Flensrocker.EventSourcing.Persistence.EntityFrameworkCore;
 using Flensrocker.EventSourcing.Persistence.PostgreSQL;
+using Flensrocker.Identity.Abstractions;
+using Flensrocker.Identity.Persistence.PostgreSQL;
 using Flensrocker.ToDo.Abstractions;
 using Flensrocker.ToDo.Persistence.PostgreSQL;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,7 +15,7 @@ var forceRebuild = args.Any(arg => "--force".Equals(arg, StringComparison.Ordina
 
 builder.AddServiceDefaults();
 
-var globalJsonOptions = new EventSourcingJsonSerializerOptions().AddToDoJsonOptions();
+var globalJsonOptions = new EventSourcingJsonSerializerOptions().AddIdentityJsonOptions().AddToDoJsonOptions();
 
 builder.Services.AddFlensrockerEventSourcingCore(globalJsonOptions);
 builder
@@ -21,6 +23,7 @@ builder
   {
     return new EntityFrameworkCoreDomainEventStoreOptions { ConnectionName = ServiceKeys.PostgresDb };
   })
+  .ForIdentityEvents()
   .ForToDoEvents();
 
 builder.Services.AddToDoPostgreSQLPersistence(() =>

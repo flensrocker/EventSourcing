@@ -6,5 +6,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\src\EventSourcing.Orleans.Server\Flensrocker.EventSourcing.Orleans.Server.csproj" />
     <ProjectReference Include="..\Domain\Flensrocker.Identity.Domain.csproj" />
+    <ProjectReference Include="..\Orleans.Client\Flensrocker.Identity.Orleans.Client.csproj" />
+    <ProjectReference Include="..\Persistence.PostgreSQL\Flensrocker.Identity.Persistence.PostgreSQL.csproj" />
   </ItemGroup>
 </Project>

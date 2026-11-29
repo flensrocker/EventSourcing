@@ -4,12 +4,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="MimeKit" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\..\..\..\src\EventSourcing.Extensions.AspNetCore\Flensrocker.EventSourcing.Extensions.AspNetCore.csproj" />
-    <ProjectReference Include="..\..\..\..\src\EventSourcing.Orleans.Abstractions\Flensrocker.EventSourcing.Orleans.Abstractions.csproj" />
-    <ProjectReference Include="..\Abstractions\Flensrocker.Identity.Abstractions.csproj" />
+    <ProjectReference Include="..\Orleans.Client\Flensrocker.Identity.Orleans.Client.csproj" />
   </ItemGroup>
 </Project>

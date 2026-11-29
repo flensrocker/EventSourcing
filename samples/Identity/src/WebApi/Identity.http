@@ -2,23 +2,22 @@
 @port=5188
 
 ###
+# @name knockon
+POST http://{{host}}:{{port}}/api/identity/auth/knockon
+Content-Type: application/json
+
+{
+  "Email": "user1@flensrocker.de"
+}
+
+###
 # @name signin
 POST http://{{host}}:{{port}}/api/identity/auth/signin
 Content-Type: application/json
 
 {
-  "DisplayName": "User 1",
-  "Email": "user1@flensrocker.de"
-}
-
-###
-# @name invalid_signin
-POST http://{{host}}:{{port}}/api/identity/auth/signin
-Content-Type: application/json
-
-{
-  "DisplayName": "User 3",
-  "Email": "user3@flensrocker.de"
+  "Email": "user1@flensrocker.de",
+  "Secret": "..."
 }
 
 ###
@@ -27,4 +26,15 @@ PUT http://{{host}}:{{port}}/api/identity/auth/signout
 Content-Type: application/json
 
 {
+}
+
+###
+# @name signup
+POST http://{{host}}:{{port}}/api/identity/auth/signup
+Content-Type: application/json
+
+{
+  "DisplayName": "User 1",
+  "Email": "user1@flensrocker.de",
+  "Secret": "..."
 }

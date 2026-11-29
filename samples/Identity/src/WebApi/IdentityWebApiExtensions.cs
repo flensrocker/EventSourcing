@@ -1,5 +1,6 @@
 ﻿using System.Security.Claims;
 using Flensrocker.EventSourcing.Extensions.AspNetCore;
+using Flensrocker.Identity.Abstractions;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
@@ -9,7 +10,6 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
-using MimeKit;
 
 namespace Flensrocker.Identity.WebApi;
 
@@ -56,37 +56,46 @@ public static class IdentityWebApiExtensions
 
       authGroup
         .MapPost(
-          "signin",
-          static async Task<Results<BadRequest, NotFound, Ok<AuthSignedInDto>>> (HttpContext context, [FromBody] AuthSignInDto request) =>
+          "knockon",
+          static async Task<Results<InternalServerError<string>, Ok<AuthKnockedOnDto>>> (
+            HttpContext context,
+            [FromBody] AuthKnockOnDto request
+          ) =>
           {
-            if (string.IsNullOrWhiteSpace(request.DisplayName) || string.IsNullOrWhiteSpace(request.Email))
-            {
-              return TypedResults.BadRequest();
-            }
-
-            var user = AuthUserData.GetUserId(request.Email);
-            if (!user.HasValue)
-            {
-              return TypedResults.NotFound();
-            }
-
-            var displayName = AuthUserData.NormalizeDisplayName(request.DisplayName);
-
-            Claim[] claims =
-            [
-              new(ClaimTypes.NameIdentifier, user.Value.UserId.ToString()),
-              new(ClaimTypes.Name, displayName),
-              new(ClaimTypes.Email, user.Value.NormalizedEmail),
-            ];
-            var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-            var claimsPrincipal = new ClaimsPrincipal(claimsIdentity);
-
-            var authProperties = new AuthenticationProperties { IsPersistent = true };
-            await context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, claimsPrincipal, authProperties);
-
-            return TypedResults.Ok(new AuthSignedInDto { DisplayName = displayName, Email = user.Value.NormalizedEmail });
+            return TypedResults.InternalServerError("Not Implemented");
+            //return TypedResults.Ok(new AuthKnockedOnDto { AuthMethods = [] });
           }
         )
+        .AllowAnonymous();
+
+      authGroup
+        .MapPost("signin", static async Task<Results<BadRequest, NotFound, Ok>> (HttpContext context, [FromBody] AuthSignInDto request) =>
+        {
+          if (string.IsNullOrWhiteSpace(request.Email))
+          {
+            return TypedResults.BadRequest();
+          }
+
+          var user = GetUserId(request.Email);
+          if (!user.HasValue)
+          {
+            return TypedResults.NotFound();
+          }
+
+          Claim[] claims =
+          [
+            new(ClaimTypes.NameIdentifier, user.Value.UserId.ToString()),
+            //new(ClaimTypes.Name, displayName),
+            new(ClaimTypes.Email, user.Value.NormalizedEmail),
+          ];
+          var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+          var claimsPrincipal = new ClaimsPrincipal(claimsIdentity);
+
+          var authProperties = new AuthenticationProperties { IsPersistent = true };
+          await context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, claimsPrincipal, authProperties);
+
+          return TypedResults.Ok();
+        })
         .AllowAnonymous();
 
       authGroup
@@ -98,45 +107,50 @@ public static class IdentityWebApiExtensions
         })
         .AllowAnonymous();
 
+      authGroup
+        .MapPost("signup", static async (HttpContext context, [FromBody] AuthSignUpDto request) =>
+        {
+          return TypedResults.InternalServerError("Not Implemented");
+        })
+        .AllowAnonymous();
+
       return builder;
     }
   }
-}
 
-internal static class AuthUserData
-{
   private static readonly IReadOnlyDictionary<string, Guid> _emailUserIdMapping = new Dictionary<string, Guid>
   {
-    { NormalizeEmail("user1@flensrocker.de"), Guid.Parse("11669e29-b187-4d68-b461-e4b99452fa44") },
-    { NormalizeEmail("user1+1@flensrocker.de"), Guid.Parse("11669e29-b187-4d68-b461-e4b99452fa44") },
-    { NormalizeEmail("user2@flensrocker.de"), Guid.Parse("ef59b503-f7b0-4433-b4d9-cae90d972fce") },
+    { IdentityExtensions.NormalizeEmail("user1@flensrocker.de"), Guid.Parse("11669e29-b187-4d68-b461-e4b99452fa44") },
+    { IdentityExtensions.NormalizeEmail("user1+1@flensrocker.de"), Guid.Parse("11669e29-b187-4d68-b461-e4b99452fa44") },
+    { IdentityExtensions.NormalizeEmail("user2@flensrocker.de"), Guid.Parse("ef59b503-f7b0-4433-b4d9-cae90d972fce") },
   };
-
-  internal static string NormalizeDisplayName(string displayName)
-  {
-    return displayName.Trim();
-  }
-
-  internal static string NormalizeEmail(string email)
-  {
-    return MailboxAddress.EncodeAddrspec(email.Trim()).ToLowerInvariant();
-  }
 
   internal static (string NormalizedEmail, Guid UserId)? GetUserId(string email)
   {
-    var normalizedEmail = NormalizeEmail(email);
+    var normalizedEmail = IdentityExtensions.NormalizeEmail(email);
     return _emailUserIdMapping.TryGetValue(normalizedEmail, out var userId) ? (normalizedEmail, userId) : null;
   }
 }
 
-public record AuthSignInDto
+public record AuthKnockOnDto
 {
-  public string? DisplayName { get; init; }
   public string? Email { get; init; }
 }
 
-public record AuthSignedInDto
+public record AuthKnockedOnDto
 {
-  public required string DisplayName { get; init; }
-  public required string Email { get; init; }
+  public string[] AuthMethods { get; init; } = [];
+}
+
+public record AuthSignInDto
+{
+  public string? Email { get; init; }
+  public string? Secret { get; init; }
+}
+
+public record AuthSignUpDto
+{
+  public string? DisplayName { get; init; }
+  public string? Email { get; init; }
+  public string? Secret { get; init; }
 }

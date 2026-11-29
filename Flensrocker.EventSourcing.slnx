@@ -15,6 +15,7 @@
     <Project Path="samples/Identity/src/Domain/Flensrocker.Identity.Domain.csproj" />
     <Project Path="samples/Identity/src/Orleans.Client/Flensrocker.Identity.Orleans.Client.csproj" />
     <Project Path="samples/Identity/src/Orleans.Server/Flensrocker.Identity.Orleans.Server.csproj" />
+    <Project Path="samples/Identity/src/Persistence.PostgreSQL/Flensrocker.Identity.Persistence.PostgreSQL.csproj" />
     <Project Path="samples/Identity/src/WebApi/Flensrocker.Identity.WebApi.csproj" />
   </Folder>
   <Folder Name="/samples/Measure/" />

@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\src\EventSourcing.Persistence.PostgreSQL\Flensrocker.EventSourcing.Persistence.PostgreSQL.csproj" />
+    <ProjectReference Include="..\..\..\Identity\src\Persistence.PostgreSQL\Flensrocker.Identity.Persistence.PostgreSQL.csproj" />
     <ProjectReference Include="..\..\..\ToDo\src\Abstractions\Flensrocker.ToDo.Abstractions.csproj" />
     <ProjectReference Include="..\..\..\ToDo\src\Persistence.PostgreSQL\Flensrocker.ToDo.Persistence.PostgreSQL.csproj" />
     <ProjectReference Include="..\ServiceDefaults\Playground.ServiceDefaults.csproj" />
