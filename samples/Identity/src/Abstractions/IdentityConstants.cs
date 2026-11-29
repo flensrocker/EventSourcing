@@ -6,6 +6,11 @@ public static class IdentityConstants
 
   public const int UserDisplayNameMaxLength = 100;
 
+  public const string AuthMethodEmailCode = "EmailCode";
+
+  // public const string AuthMethodPasskey = "Passkey";
+  public const string AuthMethodPassword = "Password";
+
   public static class UserCommand
   {
     public const string Base = $"{Module}_UserCommand";
@@ -18,5 +23,11 @@ public static class IdentityConstants
     public const string Base = $"{Module}_UserEvent";
     public const string Confirmed = $"{Base}_Confirmed";
     public const string Registered = $"{Base}_Registered";
+  }
+
+  public static class UserView
+  {
+    public const string Base = $"{Module}_UserView";
+    public const string KnockOn = $"{Base}_KnockOn";
   }
 }

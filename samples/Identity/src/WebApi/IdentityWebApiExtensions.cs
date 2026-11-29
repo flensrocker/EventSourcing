@@ -1,6 +1,7 @@
 ﻿using System.Security.Claims;
 using Flensrocker.EventSourcing.Extensions.AspNetCore;
 using Flensrocker.Identity.Abstractions;
+using Flensrocker.Identity.Orleans.Client.Auth;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
@@ -55,17 +56,20 @@ public static class IdentityWebApiExtensions
       var authGroup = builder.MapGroup("/api/identity/auth");
 
       authGroup
-        .MapPost(
-          "knockon",
-          static async Task<Results<InternalServerError<string>, Ok<AuthKnockedOnDto>>> (
-            HttpContext context,
-            [FromBody] AuthKnockOnDto request
-          ) =>
-          {
-            return TypedResults.InternalServerError("Not Implemented");
-            //return TypedResults.Ok(new AuthKnockedOnDto { AuthMethods = [] });
-          }
-        )
+        .MapPost("knockon", static async (HttpContext context, [FromBody] AuthKnockOnDto dto) =>
+        {
+          return await EmailUserRequest
+            .KnockOn.Create(email: dto.Email)
+            .Pipe(async request =>
+            {
+              var mapping = context.RequestServices.GetRequiredKeyedService<IEmailUserMappingGrain>(request.NormalizedEmail);
+              return await mapping.KnockOn(request, context.RequestAborted);
+            })
+            .Pipe(result =>
+              DomainResult.Success(new AuthKnockedOnDto { IsRegistered = result.IsRegistered, AuthMethods = result.AuthMethods })
+            )
+            .ToTypedResult();
+        })
         .AllowAnonymous();
 
       authGroup
@@ -139,7 +143,8 @@ public record AuthKnockOnDto
 
 public record AuthKnockedOnDto
 {
-  public string[] AuthMethods { get; init; } = [];
+  public required bool IsRegistered { get; init; }
+  public required string[] AuthMethods { get; init; } = [];
 }
 
 public record AuthSignInDto
