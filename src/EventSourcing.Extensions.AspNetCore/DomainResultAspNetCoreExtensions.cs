@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.ServerSentEvents;
+using Flensrocker.EventSourcing.Abstractions;
 using Microsoft.AspNetCore.Http;
 
 namespace Flensrocker.EventSourcing.Extensions.AspNetCore;

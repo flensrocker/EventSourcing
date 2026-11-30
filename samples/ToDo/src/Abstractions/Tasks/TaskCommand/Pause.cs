@@ -1,4 +1,5 @@
 ﻿using System.Text.Json.Serialization;
+using Flensrocker.EventSourcing.Abstractions;
 
 namespace Flensrocker.ToDo.Abstractions.Tasks;
 

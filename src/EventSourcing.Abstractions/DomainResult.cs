@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
-using Flensrocker.EventSourcing.Abstractions;
+
+namespace Flensrocker.EventSourcing.Abstractions;
 
 public static class DomainResult
 {

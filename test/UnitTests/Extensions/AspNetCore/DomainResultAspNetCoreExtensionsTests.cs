@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Net;
+using Flensrocker.EventSourcing.Abstractions;
 using Flensrocker.EventSourcing.Extensions.AspNetCore;
 using Microsoft.AspNetCore.Http.HttpResults;
 

@@ -1,3 +1,4 @@
+using Flensrocker.EventSourcing.Abstractions;
 using Flensrocker.ToDo.Abstractions.Tasks;
 
 namespace Flensrocker.ToDo.UnitTests.Tasks.TaskQuery;

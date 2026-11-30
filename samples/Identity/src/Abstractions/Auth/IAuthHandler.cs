@@ -1,3 +1,5 @@
+using Flensrocker.EventSourcing.Abstractions;
+
 namespace Flensrocker.Identity.Abstractions.Auth;
 
 public interface IAuthHandler

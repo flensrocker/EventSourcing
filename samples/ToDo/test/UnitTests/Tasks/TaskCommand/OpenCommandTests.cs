@@ -1,6 +1,7 @@
 // NOTE BEST PRACTICE
 // The namespace of the tests and of the "system under test" (SuT) are the same after the assembly prefix.
 // To avoid name conflicts use a "using alias" for the SuT.
+using Flensrocker.EventSourcing.Abstractions;
 using SuT = Flensrocker.ToDo.Abstractions.Tasks.TaskCommand;
 
 namespace Flensrocker.ToDo.UnitTests.Tasks.TaskCommand;
