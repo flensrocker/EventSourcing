@@ -32,7 +32,7 @@ builder
   .ForIdentityEvents()
   .ForToDoEvents();
 
-builder.Services.AddIdentity();
+builder.Services.AddIdentity().AddIdentityAuthMethods();
 
 builder
   .Services.AddToDo()

@@ -26,11 +26,16 @@ public abstract partial record UserView
     [JsonInclude]
     public ImmutableHashSet<UserClaim> AdditionalClaims { get; internal set; } = [];
 
+    [Id(4)]
+    [JsonInclude]
+    public ImmutableDictionary<string, string> AuthMethodNameHashedSecretMap { get; internal set; } = [];
+
     void IUserEventProjectable.Apply(DomainEventMetadata metadata, UserEvent.Confirmed payload) { }
 
     void IUserEventProjectable.Apply(DomainEventMetadata metadata, UserEvent.Registered payload)
     {
       DisplayName = payload.DisplayName;
+      AuthMethodNameHashedSecretMap = AuthMethodNameHashedSecretMap.SetItem(payload.AuthMethodName, payload.HashedSecret);
     }
 
     public void Apply(DomainEvent @event)

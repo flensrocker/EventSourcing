@@ -3,6 +3,7 @@ using Flensrocker.EventSourcing.Extensions.AspNetCore;
 using Flensrocker.EventSourcing.Orleans.Abstractions;
 using Flensrocker.EventSourcing.Persistence.EntityFrameworkCore;
 using Flensrocker.EventSourcing.Persistence.PostgreSQL;
+using Flensrocker.Identity.Abstractions;
 using Flensrocker.Identity.Orleans.Client;
 using Flensrocker.Identity.WebApi;
 using Flensrocker.Measure.Orleans.Abstractions;
@@ -28,7 +29,7 @@ builder
   .Services.AddPostgreSQLDomainEventStore(() => new EntityFrameworkCoreDomainEventStoreOptions { ConnectionName = ServiceKeys.PostgresDb })
   .ForToDoEvents();
 
-builder.Services.AddIdentityOrleansClient().AddIdentityWebApi();
+builder.Services.AddIdentityAuthMethods().AddIdentityOrleansClient().AddIdentityWebApi();
 
 builder
   .Services.AddToDoOrleansClient()

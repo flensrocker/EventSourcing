@@ -17,6 +17,12 @@ public abstract partial record UserEvent
     [JsonPropertyName("Email")]
     public required string Email { get; init; }
 
-    // TODO PasswordHash
+    [Id(2)]
+    [JsonPropertyName("AuthMethodName")]
+    public required string AuthMethodName { get; init; }
+
+    [Id(3)]
+    [JsonPropertyName("HashedSecret")]
+    public required string HashedSecret { get; init; }
   }
 }

@@ -39,7 +39,7 @@ public abstract partial record AuthRequest
               .ValidateAuthMethod(authMethod, _errorTitle, _errorDetail, nameof(AuthMethod))
               .Pipe(validatedAuthMethod =>
                 IdentityExtensions
-                  .ValidateSecret(validatedAuthMethod, secret, _errorTitle, _errorDetail, nameof(Secret))
+                  .ValidateSecret(secret, _errorTitle, _errorDetail, nameof(Secret))
                   .Pipe(validatedSecret =>
                     DomainResult.Success(
                       new SignIn

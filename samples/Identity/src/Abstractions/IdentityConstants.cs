@@ -8,10 +8,7 @@ public static class IdentityConstants
 
   public const int AuthPasswordMinLength = 10;
 
-  // public const string AuthMethodEmailCode = "EmailCode";
-  // public const string AuthMethodPasskey = "Passkey";
   public const string AuthMethodPassword = "Password";
-  public static readonly ImmutableHashSet<string> AllowedAuthMethods = [AuthMethodPassword];
 
   public const int UserDisplayNameMaxLength = 100;
 

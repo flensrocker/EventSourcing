@@ -1,12 +1,24 @@
 ﻿using System.Security.Claims;
 using EmailValidation;
 using Flensrocker.EventSourcing.Abstractions;
+using Flensrocker.Identity.Abstractions.Auth;
+using Microsoft.Extensions.DependencyInjection;
 using MimeKit;
 
 namespace Flensrocker.Identity.Abstractions;
 
 public static class IdentityExtensions
 {
+  extension(IServiceCollection services)
+  {
+    public IServiceCollection AddIdentityAuthMethods()
+    {
+      services.AddPasswordAuthMethod();
+
+      return services;
+    }
+  }
+
   public static string NormalizeDisplayName(string displayName)
   {
     return displayName.Trim();
@@ -65,55 +77,20 @@ public static class IdentityExtensions
     return (email, normalizedEmail);
   }
 
-  public static DomainResult<string> ValidateAuthMethod(string? authMethod, string errorTitle, string errorDetail, string errorKey)
+  public static DomainResult<string> ValidateAuthMethod(string? authMethodName, string errorTitle, string errorDetail, string errorKey)
   {
-    if (string.IsNullOrWhiteSpace(authMethod))
+    if (string.IsNullOrWhiteSpace(authMethodName))
       return new DomainResult.ValidationProblem(errorTitle, errorDetail, errorKey, "The auth-method is required.");
 
-    if (!IdentityConstants.AllowedAuthMethods.Contains(authMethod))
-      return new DomainResult.ValidationProblem(errorTitle, errorDetail, errorKey, "This auth-method is not supported.");
-
-    return authMethod;
+    return authMethodName;
   }
 
-  public static DomainResult<string> ValidateEmailCode(string? emailCode, string errorTitle, string errorDetail, string errorKey)
+  public static DomainResult<string> ValidateSecret(string? secret, string errorTitle, string errorDetail, string errorKey)
   {
-    if (string.IsNullOrWhiteSpace(emailCode))
-      return new DomainResult.ValidationProblem(errorTitle, errorDetail, errorKey, "The email-code is required.");
+    if (string.IsNullOrWhiteSpace(secret))
+      return new DomainResult.ValidationProblem(errorTitle, errorDetail, errorKey, "The secret is required.");
 
-    return emailCode;
-  }
-
-  public static DomainResult<string> ValidatePassword(string? password, string errorTitle, string errorDetail, string errorKey)
-  {
-    if (string.IsNullOrWhiteSpace(password))
-      return new DomainResult.ValidationProblem(errorTitle, errorDetail, errorKey, "The password is required.");
-
-    if (password.Length < IdentityConstants.AuthPasswordMinLength)
-      return new DomainResult.ValidationProblem(
-        errorTitle,
-        errorDetail,
-        errorKey,
-        $"The password is to short, min. {IdentityConstants.AuthPasswordMinLength} needed."
-      );
-
-    return password;
-  }
-
-  public static DomainResult<string> ValidateSecret(
-    string authMethod,
-    string? secret,
-    string errorTitle,
-    string errorDetail,
-    string errorKey
-  )
-  {
-    return authMethod switch
-    {
-      //IdentityConstants.AuthMethodEmailCode => ValidateEmailCode(secret, errorTitle, errorDetail, errorKey),
-      IdentityConstants.AuthMethodPassword => ValidatePassword(secret, errorTitle, errorDetail, errorKey),
-      _ => new DomainResult.ValidationProblem(errorTitle, errorDetail, errorKey, "This auth-method is not supported."),
-    };
+    return secret;
   }
 
   extension(UserView.Auth authView)

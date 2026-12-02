@@ -40,7 +40,7 @@ builder
   .ForIdentityEvents()
   .ForToDoEvents();
 
-IdentityDomainExtensions.AddIdentity(builder.Services).AddIdentityOrleansClient().AddIdentityWebApi();
+IdentityDomainExtensions.AddIdentity(builder.Services).AddIdentityAuthMethods().AddIdentityOrleansClient().AddIdentityWebApi();
 
 builder
   .Services.AddToDo()

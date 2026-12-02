@@ -18,20 +18,46 @@ public abstract partial record UserCommand
     [JsonPropertyName("Email")]
     public required string Email { get; init; }
 
+    [Id(2)]
+    [JsonPropertyName("AuthMethod")]
+    public required string AuthMethodName { get; init; }
+
+    [Id(3)]
+    [JsonPropertyName("Secret")]
+    public required string Secret { get; init; }
+
     [JsonConstructor]
     internal Register() { }
 
     private const string _errorTitle = "Invalid 'Register' command";
     private const string _errorDetail = "The user cannot be registered.";
 
-    public static DomainResult<Register> Create(string? displayName, string? email)
+    public static DomainResult<Register> Create(string? displayName, string? email, string? authMethodName, string? secret)
     {
       return IdentityExtensions
         .ValidateDisplayName(displayName, _errorTitle, _errorDetail, nameof(DisplayName))
         .Pipe(validatedDisplayName =>
           IdentityExtensions
             .ValidateEmail(email, _errorTitle, _errorDetail, nameof(Email))
-            .Pipe(validatedEmail => DomainResult.Success(new Register { DisplayName = validatedDisplayName, Email = validatedEmail.Email }))
+            .Pipe(validatedEmail =>
+              IdentityExtensions
+                .ValidateAuthMethod(authMethodName, _errorTitle, _errorDetail, nameof(Email))
+                .Pipe(validatedAuthMethod =>
+                  IdentityExtensions
+                    .ValidateSecret(secret, _errorTitle, _errorDetail, nameof(Email))
+                    .Pipe(validatedSecret =>
+                      DomainResult.Success(
+                        new Register
+                        {
+                          DisplayName = validatedDisplayName,
+                          Email = validatedEmail.Email,
+                          AuthMethodName = validatedAuthMethod,
+                          Secret = validatedSecret,
+                        }
+                      )
+                    )
+                )
+            )
         );
     }
   }

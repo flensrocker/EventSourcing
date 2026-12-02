@@ -1,21 +1,28 @@
 ﻿using Flensrocker.EventSourcing.Abstractions;
 using Flensrocker.Identity.Abstractions;
+using Flensrocker.Identity.Abstractions.Auth;
 
 namespace Flensrocker.Identity.Domain;
 
-internal sealed class UserCommandHandler : ICommandHandler<UserEvent, UserCommand, UserCommandState>
+internal sealed class UserCommandHandler(IServiceProvider serviceProvider) : ICommandHandler<UserEvent, UserCommand, UserCommandState>
 {
-  Task<DomainResult<UserEvent[]>> ICommandHandler<UserEvent, UserCommand, UserCommandState>.ExecuteCommandAsync(
+  private readonly IServiceProvider _serviceProvider = serviceProvider;
+
+  async Task<DomainResult<UserEvent[]>> ICommandHandler<UserEvent, UserCommand, UserCommandState>.ExecuteCommandAsync(
     UserCommandState state,
     UserCommand command
   )
   {
-    return command switch
-    {
-      UserCommand.Confirm cmd => Confirm(state, cmd),
-      UserCommand.Register cmd => Register(state, cmd),
-      _ => new DomainResult.InternalError($"Unhandled conmmand {command?.GetType().FullName}"),
-    };
+    return await (
+      command switch
+      {
+        UserCommand.Confirm cmd => Task.FromResult(Confirm(state, cmd)),
+        UserCommand.Register cmd => Register(state, cmd),
+        _ => Task.FromResult<DomainResult<UserEvent[]>>(
+          new DomainResult<UserEvent[]>.InternalError { Message = $"Unhandled conmmand {command?.GetType().FullName}" }
+        ),
+      }
+    ).ConfigureAwait(false);
   }
 
   private static DomainResult<UserEvent[]> Confirm(UserCommandState state, UserCommand.Confirm command)
@@ -28,12 +35,30 @@ internal sealed class UserCommandHandler : ICommandHandler<UserEvent, UserComman
     };
   }
 
-  private static DomainResult<UserEvent[]> Register(UserCommandState state, UserCommand.Register command)
+  private async Task<DomainResult<UserEvent[]>> Register(UserCommandState state, UserCommand.Register command)
   {
-    return command switch
-    {
-      _ when state.Version > 0 => new DomainResult.BadRequest("The user is already registered."),
-      _ => (UserEvent[])[new UserEvent.Registered { DisplayName = command.DisplayName, Email = command.Email }],
-    };
+    if (state.Version > 0)
+      return new DomainResult.BadRequest("The user is already registered.");
+
+    return await _serviceProvider
+      .GetAuthMethod(command.AuthMethodName)
+      .Pipe(async authMethod =>
+        await authMethod
+          .HashSecret(command.Secret, default)
+          .Pipe<string, UserEvent[]>(hashedSecret =>
+            (UserEvent[])
+              [
+                new UserEvent.Registered
+                {
+                  DisplayName = command.DisplayName,
+                  Email = command.Email,
+                  AuthMethodName = command.AuthMethodName,
+                  HashedSecret = hashedSecret,
+                },
+              ]
+          )
+          .ConfigureAwait(false)
+      )
+      .ConfigureAwait(false);
   }
 }

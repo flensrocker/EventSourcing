@@ -17,10 +17,17 @@ public class AuthHandler(IServiceProvider serviceProvider, IDomainEventStore<Use
     if (!userId.HasValue)
       return new DomainResult.BadRequest("Signing in with this email is not possible.");
 
-    var authView = await _eventStore.ReadStateFromStorage<UserView.Auth>(userId.Value, cancellationToken);
-    // TODO check password etc.
+    var (_, authView) = await _eventStore.ReadStateFromStorage<UserView.Auth>(userId.Value, cancellationToken);
 
-    return DomainResult.Success(new AuthResponse.SignIn { User = authView.Value.ToUser() });
+    return await _serviceProvider
+      .GetAuthMethod(request.AuthMethod)
+      .Pipe(async authMethod =>
+        authView.AuthMethodNameHashedSecretMap.TryGetValue(request.AuthMethod, out var hashedSecret)
+          ? await authMethod.VerifySecret(hashedSecret, request.Secret, cancellationToken).ConfigureAwait(false)
+          : new DomainResult.BadRequest("Signing in with this email is not possible.")
+      )
+      .Pipe(_ => DomainResult.Success(new AuthResponse.SignIn { User = authView.ToUser() }))
+      .ConfigureAwait(false);
   }
 
   public async Task<DomainResult<AuthResponse.SignUp>> SignUp(AuthRequest.SignUp request, CancellationToken cancellationToken)
@@ -28,14 +35,14 @@ public class AuthHandler(IServiceProvider serviceProvider, IDomainEventStore<Use
     var normalizedEmail = request.NormalizedEmail;
 
     return await UserCommand
-      .Register.Create(displayName: request.DisplayName, email: request.Email)
-      .Pipe(async command =>
+      .Register.Create(displayName: request.DisplayName, email: request.Email, authMethodName: request.AuthMethod, secret: request.Secret)
+      .Pipe(async registerCommand =>
       {
         var userId = await _eventStore.ReadMapping(normalizedEmail, null, cancellationToken);
         if (userId.HasValue)
         {
-          var signUpView = await _eventStore.ReadStateFromStorage<UserView.Auth>(userId.Value, cancellationToken);
-          if (signUpView.Value.Version > 0)
+          var (_, signUpView) = await _eventStore.ReadStateFromStorage<UserView.Auth>(userId.Value, cancellationToken);
+          if (signUpView.Version > 0)
             return new DomainResult.BadRequest("Signing up with this email is not possible.");
         }
         else
@@ -45,15 +52,15 @@ public class AuthHandler(IServiceProvider serviceProvider, IDomainEventStore<Use
             return new DomainResult.InternalError("Something went wrong!");
         }
 
-        var commandResult = await _serviceProvider.ExecuteCommandAsync<UserCommand>(userId.Value, command);
-        if (!commandResult.IsSuccess())
+        var registerResult = await _serviceProvider.ExecuteCommandAsync<UserCommand>(userId.Value, registerCommand);
+        if (!registerResult.IsSuccess())
           await _eventStore.ClearMapping(normalizedEmail, null, cancellationToken);
 
-        return await commandResult.Pipe(async _ =>
+        return await registerResult.Pipe(async _ =>
         {
-          var authView = await _eventStore.ReadStateFromStorage<UserView.Auth>(userId.Value, cancellationToken);
+          var (_, authView) = await _eventStore.ReadStateFromStorage<UserView.Auth>(userId.Value, cancellationToken);
 
-          return DomainResult.Success(new AuthResponse.SignUp { User = authView.Value.ToUser() });
+          return DomainResult.Success(new AuthResponse.SignUp { User = authView.ToUser() });
         });
       });
   }
