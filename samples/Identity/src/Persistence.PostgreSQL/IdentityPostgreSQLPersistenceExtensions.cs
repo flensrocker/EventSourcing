@@ -1,4 +1,4 @@
-﻿using Flensrocker.EventSourcing.Persistence.EntityFrameworkCore;
+using Flensrocker.EventSourcing.Persistence.EntityFrameworkCore;
 using Flensrocker.Identity.Abstractions;
 
 namespace Flensrocker.Identity.Persistence.PostgreSQL;

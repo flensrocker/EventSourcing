@@ -11,8 +11,8 @@ public static class ToDoDomainExtensions
   {
     public IServiceCollection AddToDo()
     {
-      services.AddTransient<TaskCommandHandler>();
-      services.AddTransient<ICommandHandler<TaskEvent, TaskCommand, TaskCommandState>>(sp => sp.GetRequiredService<TaskCommandHandler>());
+      services.AddScoped<TaskCommandHandler>();
+      services.AddScoped<ICommandHandler<TaskEvent, TaskCommand, TaskCommandState>>(sp => sp.GetRequiredService<TaskCommandHandler>());
 
       return services;
     }

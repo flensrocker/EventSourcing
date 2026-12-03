@@ -23,7 +23,7 @@ internal class MappingEntityConfiguration(bool excludeFromMigrations) : IEntityT
     });
 
     builder.Property(e => e.MappingId).HasMaxLength(EventSourcingConstants.MappingIdMaxLength);
-    builder.Property(e => e.TenantId).HasMaxLength(32); // Guid Format "N"
+    builder.Property(e => e.TenantId).HasMaxLength(EventSourcingConstants.MappingTenantIdMaxLength);
     builder.Property(e => e.StreamType).HasMaxLength(EventSourcingConstants.StreamTypeMaxLength);
     builder.Property(e => e.StreamId);
   }

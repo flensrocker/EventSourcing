@@ -1,4 +1,4 @@
-﻿using Flensrocker.EventSourcing.Orleans.Abstractions;
+using Flensrocker.EventSourcing.Orleans.Abstractions;
 using Flensrocker.EventSourcing.Orleans.Server;
 using Flensrocker.Identity.Abstractions;
 using Flensrocker.Identity.Domain;

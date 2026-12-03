@@ -1,4 +1,4 @@
-﻿namespace Flensrocker.Identity.Abstractions;
+namespace Flensrocker.Identity.Abstractions;
 
 public static class IdentityConstants
 {
@@ -23,6 +23,6 @@ public static class IdentityConstants
   public static class UserView
   {
     public const string Base = $"{Module}_UserView";
-    public const string SignUp = $"{Base}_SignUp";
+    public const string Auth = $"{Base}_Auth";
   }
 }

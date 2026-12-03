@@ -1,4 +1,4 @@
-﻿namespace Flensrocker.Identity.Abstractions.Auth;
+namespace Flensrocker.Identity.Abstractions.Auth;
 
 public static class AuthConstants
 {

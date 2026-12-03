@@ -1,4 +1,4 @@
-﻿using Flensrocker.EventSourcing.Abstractions;
+using Flensrocker.EventSourcing.Abstractions;
 
 namespace Flensrocker.Identity.Abstractions;
 

@@ -1,4 +1,4 @@
-﻿using Flensrocker.EventSourcing.Abstractions;
+using Flensrocker.EventSourcing.Abstractions;
 using Flensrocker.Identity.Abstractions;
 using Flensrocker.Identity.Abstractions.Auth;
 using Flensrocker.Identity.Domain.Auth;
@@ -12,11 +12,11 @@ public static class IdentityDomainExtensions
   {
     public IServiceCollection AddIdentity()
     {
-      services.AddTransient<AuthHandler>();
-      services.AddTransient<IAuthHandler>(sp => sp.GetRequiredService<AuthHandler>());
+      services.AddScoped<AuthHandler>();
+      services.AddScoped<IAuthHandler>(sp => sp.GetRequiredService<AuthHandler>());
 
-      services.AddTransient<UserCommandHandler>();
-      services.AddTransient<ICommandHandler<UserEvent, UserCommand, UserCommandState>>(sp => sp.GetRequiredService<UserCommandHandler>());
+      services.AddScoped<UserCommandHandler>();
+      services.AddScoped<ICommandHandler<UserEvent, UserCommand, UserCommandState>>(sp => sp.GetRequiredService<UserCommandHandler>());
 
       return services;
     }

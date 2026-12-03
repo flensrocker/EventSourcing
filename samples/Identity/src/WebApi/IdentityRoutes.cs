@@ -1,4 +1,4 @@
-﻿namespace Flensrocker.Identity.WebApi;
+namespace Flensrocker.Identity.WebApi;
 
 public static class IdentityRoutes
 {

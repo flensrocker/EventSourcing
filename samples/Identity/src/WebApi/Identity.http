@@ -8,6 +8,7 @@ Content-Type: application/json
 
 {
   "Email": "user1@flensrocker.de",
+  "AuthMethod": "Password",
   "Secret": "... SECRET ..."
 }
 
@@ -27,5 +28,6 @@ Content-Type: application/json
 {
   "DisplayName": "User 1",
   "Email": "user1@flensrocker.de",
+  "AuthMethod": "Password",
   "Secret": "... SECRET ..."
 }

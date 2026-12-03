@@ -1,4 +1,4 @@
-﻿using Flensrocker.EventSourcing.Abstractions;
+using Flensrocker.EventSourcing.Abstractions;
 using Flensrocker.EventSourcing.Extensions.AspNetCore;
 using Flensrocker.Identity.Abstractions.Auth;
 using Flensrocker.Identity.Orleans.Client.Auth;
@@ -16,6 +16,7 @@ public static class AuthEndpoints
   public record SignInDto
   {
     public string? Email { get; init; }
+    public string? AuthMethod { get; init; }
     public string? Secret { get; init; }
   }
 
@@ -23,6 +24,7 @@ public static class AuthEndpoints
   {
     public string? DisplayName { get; init; }
     public string? Email { get; init; }
+    public string? AuthMethod { get; init; }
     public string? Secret { get; init; }
   }
 
@@ -35,17 +37,13 @@ public static class AuthEndpoints
         .MapPost("sign-in", static async (HttpContext context, [FromBody] SignInDto dto) =>
         {
           return await AuthRequest
-            .SignIn.Create(
-              email: dto.Email,
-              authMethod: AuthConstants.AuthMethodPassword, // TODO
-              secret: dto.Secret
-            )
-            .Pipe(async request =>
-              await context
+            .SignIn.Create(email: dto.Email, authMethod: dto.AuthMethod, secret: dto.Secret)
+            .Pipe(request =>
+              context
                 .RequestServices.GetRequiredKeyedService<IAuthHandlerGrain>(request.NormalizedEmail)
                 .SignIn(request, context.RequestAborted)
             )
-            .Pipe(async result => await SignIn(context, result.User))
+            .Pipe(result => SignIn(context, result.User))
             .ToTypedResult();
         })
         .AllowAnonymous();
@@ -64,18 +62,13 @@ public static class AuthEndpoints
         .MapPost("sign-up", static async (HttpContext context, [FromBody] SignUpDto dto) =>
         {
           return await AuthRequest
-            .SignUp.Create(
-              displayName: dto.DisplayName,
-              email: dto.Email,
-              authMethod: AuthConstants.AuthMethodPassword, // TODO
-              secret: dto.Secret
-            )
-            .Pipe(async request =>
-              await context
+            .SignUp.Create(displayName: dto.DisplayName, email: dto.Email, authMethod: dto.AuthMethod, secret: dto.Secret)
+            .Pipe(request =>
+              context
                 .RequestServices.GetRequiredKeyedService<IAuthHandlerGrain>(request.NormalizedEmail)
                 .SignUp(request, context.RequestAborted)
             )
-            .Pipe(async result => await SignIn(context, result.User))
+            .Pipe(result => SignIn(context, result.User))
             .ToTypedResult();
         })
         .AllowAnonymous();

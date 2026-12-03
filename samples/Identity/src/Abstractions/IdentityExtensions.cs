@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using EmailValidation;
 using Flensrocker.EventSourcing.Abstractions;
 using Flensrocker.Identity.Abstractions.Auth;

@@ -11,6 +11,7 @@ public static class EventSourcingConstants
   public const string AliasBase = "Flensrocker_EventSourcing";
 
   public const int MappingIdMaxLength = 400;
+  public const int MappingTenantIdMaxLength = 32; // Guid.ToString("N").Length
   public const int StreamTypeMaxLength = 250;
 
   internal static class DomainResult

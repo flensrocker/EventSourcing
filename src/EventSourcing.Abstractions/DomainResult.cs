@@ -296,6 +296,15 @@ public static class DomainResultExtensions
     {
       return result.IsSuccess(out var value) ? await onSuccessAsync(value).ConfigureAwait(false) : result.Cast<TOut>();
     }
+
+    public async Task<DomainResult<TOut>> Pipe<TOut>(Func<T, Task<DomainResult<TOut>>> onSuccessAsync, Func<Task> onErrorAsync)
+    {
+      if (result.IsSuccess(out var value))
+        return await onSuccessAsync(value).ConfigureAwait(false);
+
+      await onErrorAsync().ConfigureAwait(false);
+      return result.Cast<TOut>();
+    }
   }
 
   extension<T>(Task<DomainResult<T>> asyncResult)

@@ -1,4 +1,4 @@
-﻿using Flensrocker.EventSourcing.Extensions.AspNetCore;
+using Flensrocker.EventSourcing.Extensions.AspNetCore;
 using Flensrocker.Identity.WebApi.Auth;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.CookiePolicy;

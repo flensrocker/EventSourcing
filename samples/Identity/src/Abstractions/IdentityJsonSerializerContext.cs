@@ -1,4 +1,4 @@
-﻿using System.Text.Json.Serialization;
+using System.Text.Json.Serialization;
 using Flensrocker.Identity.Abstractions.Auth;
 
 namespace Flensrocker.Identity.Abstractions;

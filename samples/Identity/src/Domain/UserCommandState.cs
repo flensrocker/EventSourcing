@@ -1,4 +1,4 @@
-﻿using System.Collections.Immutable;
+using System.Collections.Immutable;
 using Flensrocker.EventSourcing.Abstractions;
 using Flensrocker.Identity.Abstractions;
 using Flensrocker.Identity.Abstractions.Auth;

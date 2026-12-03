@@ -1,4 +1,4 @@
-﻿using Flensrocker.EventSourcing.Orleans.Abstractions;
+using Flensrocker.EventSourcing.Orleans.Abstractions;
 using Flensrocker.Identity.Abstractions;
 using Flensrocker.Identity.Orleans.Client.Auth;
 using Microsoft.Extensions.DependencyInjection;

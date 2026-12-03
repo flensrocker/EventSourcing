@@ -24,10 +24,12 @@ public interface IDomainEventStore<TEventBase>
 
   IAsyncEnumerable<DomainEvent> ReadAllEventsFromStorage(CancellationToken cancellationToken);
 
-  /// <returns><c>false</c> if mapping already exists</returns>
+  /// <returns><c>false</c> if mapping (mappingId + tenantId) already exists</returns>
   Task<bool> StoreMapping(string mappingId, Guid? tenantId, Guid streamId, CancellationToken cancellationToken);
 
-  /// <returns><c>null</c> if the mapping does not exist</returns>
+  /// <returns><c>null</c> if the mapping (mappingId + tenantId) does not exist</returns>
   Task<Guid?> ReadMapping(string mappingId, Guid? tenantId, CancellationToken cancellationToken);
+
+  /// <returns>without error, even if the mapping (mappingId + tenantId) does not exist</returns>
   Task ClearMapping(string mappingId, Guid? tenantId, CancellationToken cancellationToken);
 }

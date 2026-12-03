@@ -1,4 +1,4 @@
-﻿namespace Flensrocker.Identity.Abstractions;
+namespace Flensrocker.Identity.Abstractions;
 
 [GenerateSerializer]
 [Alias(IdentityConstants.UserView.Base)]

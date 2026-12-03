@@ -1,4 +1,4 @@
-﻿using Flensrocker.EventSourcing.Abstractions;
+using Flensrocker.EventSourcing.Abstractions;
 using Flensrocker.Identity.Abstractions;
 using Flensrocker.Identity.Abstractions.Auth;
 
@@ -42,8 +42,8 @@ internal sealed class UserCommandHandler(IServiceProvider serviceProvider) : ICo
 
     return await _serviceProvider
       .GetAuthMethod(command.AuthMethodName)
-      .Pipe(async authMethod =>
-        await authMethod
+      .Pipe(authMethod =>
+        authMethod
           .HashSecret(state, command.Secret, default)
           .Pipe<string, UserEvent[]>(hashedSecret =>
             (UserEvent[])
@@ -57,7 +57,6 @@ internal sealed class UserCommandHandler(IServiceProvider serviceProvider) : ICo
                 },
               ]
           )
-          .ConfigureAwait(false)
       )
       .ConfigureAwait(false);
   }
