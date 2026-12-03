@@ -23,7 +23,7 @@ public class AuthHandler(IServiceProvider serviceProvider, IDomainEventStore<Use
       .GetAuthMethod(request.AuthMethod)
       .Pipe(async authMethod =>
         authView.AuthMethodNameHashedSecretMap.TryGetValue(request.AuthMethod, out var hashedSecret)
-          ? await authMethod.VerifySecret(hashedSecret, request.Secret, cancellationToken).ConfigureAwait(false)
+          ? await authMethod.VerifySecret(authView, hashedSecret, request.Secret, cancellationToken).ConfigureAwait(false)
           : new DomainResult.BadRequest("Signing in with this email is not possible.")
       )
       .Pipe(_ => DomainResult.Success(new AuthResponse.SignIn { User = authView.ToUser() }))

@@ -44,7 +44,7 @@ public abstract partial record UserCommand
                 .ValidateAuthMethod(authMethodName, _errorTitle, _errorDetail, nameof(Email))
                 .Pipe(validatedAuthMethod =>
                   IdentityExtensions
-                    .ValidateSecret(secret, _errorTitle, _errorDetail, nameof(Email))
+                    .ValidateSecret(validatedAuthMethod, secret, _errorTitle, _errorDetail, nameof(Email))
                     .Pipe(validatedSecret =>
                       DomainResult.Success(
                         new Register

@@ -1,12 +1,12 @@
 using System.Text.Json.Serialization;
 using Flensrocker.EventSourcing.Abstractions;
 
-namespace Flensrocker.Identity.Abstractions;
+namespace Flensrocker.Identity.Abstractions.Auth;
 
 public abstract partial record AuthRequest
 {
   [GenerateSerializer]
-  [Alias(IdentityConstants.AuthRequest.SignIn)]
+  [Alias(AuthConstants.AuthRequest.SignIn)]
   public sealed record SignIn : AuthRequest
   {
     [Id(0)]
@@ -39,7 +39,7 @@ public abstract partial record AuthRequest
               .ValidateAuthMethod(authMethod, _errorTitle, _errorDetail, nameof(AuthMethod))
               .Pipe(validatedAuthMethod =>
                 IdentityExtensions
-                  .ValidateSecret(secret, _errorTitle, _errorDetail, nameof(Secret))
+                  .ValidateSecret(validatedAuthMethod, secret, _errorTitle, _errorDetail, nameof(Secret))
                   .Pipe(validatedSecret =>
                     DomainResult.Success(
                       new SignIn
@@ -60,7 +60,7 @@ public abstract partial record AuthRequest
 public abstract partial record AuthResponse
 {
   [GenerateSerializer]
-  [Alias(IdentityConstants.AuthResponse.SignIn)]
+  [Alias(AuthConstants.AuthResponse.SignIn)]
   public sealed record SignIn : AuthResponse
   {
     [Id(0)]

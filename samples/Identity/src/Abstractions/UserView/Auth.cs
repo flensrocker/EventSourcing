@@ -1,6 +1,7 @@
 ﻿using System.Collections.Immutable;
 using System.Text.Json.Serialization;
 using Flensrocker.EventSourcing.Abstractions;
+using Flensrocker.Identity.Abstractions.Auth;
 
 namespace Flensrocker.Identity.Abstractions;
 
@@ -8,7 +9,7 @@ public abstract partial record UserView
 {
   [GenerateSerializer]
   [Alias(IdentityConstants.UserView.SignUp)]
-  public sealed record Auth : UserView, IDomainEventVersionable, IUserEventProjectable
+  public sealed record Auth : UserView, IAuthUser, IDomainEventVersionable, IUserEventProjectable
   {
     [Id(0)]
     [JsonInclude]

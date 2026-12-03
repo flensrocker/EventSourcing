@@ -1,20 +1,24 @@
 ﻿using System.Collections.Immutable;
 using Flensrocker.EventSourcing.Abstractions;
 using Flensrocker.Identity.Abstractions;
+using Flensrocker.Identity.Abstractions.Auth;
 
 namespace Flensrocker.Identity.Domain;
 
 [GenerateSerializer]
 [Alias($"{IdentityConstants.UserCommand.Base}State")]
-public sealed class UserCommandState : IDomainEventVersionable, IUserEventProjectable
+public sealed class UserCommandState : IAuthUser, IDomainEventVersionable, IUserEventProjectable
 {
   [Id(0)]
-  public int Version { get; private set; }
+  public Guid UserId { get; private set; }
 
   [Id(1)]
-  public ImmutableHashSet<string> UnconfirmedEmails { get; private set; } = [];
+  public int Version { get; private set; }
 
   [Id(2)]
+  public ImmutableHashSet<string> UnconfirmedEmails { get; private set; } = [];
+
+  [Id(3)]
   public ImmutableHashSet<string> ConfirmedEmails { get; private set; } = [];
 
   void IUserEventProjectable.Apply(DomainEventMetadata metadata, UserEvent.Confirmed payload)
@@ -30,6 +34,7 @@ public sealed class UserCommandState : IDomainEventVersionable, IUserEventProjec
 
   public void Apply(DomainEvent @event)
   {
+    UserId = @event.Metadata.StreamId;
     Version = @event.Metadata.StreamVersion;
 
     ((IUserEventProjectable)this).ApplyUserEvent(@event);

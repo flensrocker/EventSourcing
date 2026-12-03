@@ -10,8 +10,6 @@ public static class AuthMethodExtensions
     public IServiceCollection AddAuthMethod<TAuthMethod>()
       where TAuthMethod : class, INamedAuthMethod
     {
-      services.AddSingleton(new AuthMethodDescriptor(TAuthMethod.Name));
-
       services.AddKeyedScoped<TAuthMethod>(TAuthMethod.Name);
       services.AddKeyedScoped<IAuthMethod>(TAuthMethod.Name, (sp, key) => sp.GetRequiredKeyedService<TAuthMethod>(key));
       services.AddScoped<IAuthMethod>(sp => sp.GetRequiredKeyedService<TAuthMethod>(TAuthMethod.Name));
@@ -22,11 +20,6 @@ public static class AuthMethodExtensions
 
   extension(IServiceProvider serviceProvider)
   {
-    public bool IsAuthMethodAvailable(string name)
-    {
-      return serviceProvider.GetServices<AuthMethodDescriptor>().Any(m => m.Name == name);
-    }
-
     public DomainResult<IAuthMethod> GetAuthMethod(string name)
     {
       return serviceProvider.GetKeyedService<IAuthMethod>(name) is IAuthMethod authMethod
@@ -34,6 +27,4 @@ public static class AuthMethodExtensions
         : new DomainResult.BadRequest("Invalid auth-method");
     }
   }
-
-  private record AuthMethodDescriptor(string Name);
 }

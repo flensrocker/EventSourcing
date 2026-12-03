@@ -44,7 +44,7 @@ internal sealed class UserCommandHandler(IServiceProvider serviceProvider) : ICo
       .GetAuthMethod(command.AuthMethodName)
       .Pipe(async authMethod =>
         await authMethod
-          .HashSecret(command.Secret, default)
+          .HashSecret(state, command.Secret, default)
           .Pipe<string, UserEvent[]>(hashedSecret =>
             (UserEvent[])
               [

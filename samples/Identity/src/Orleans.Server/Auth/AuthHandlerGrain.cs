@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Flensrocker.Identity.Orleans.Server.Auth;
 
-public class AuthGrain : Grain, IAuthGrain
+public class AuthHandlerGrain : Grain, IAuthHandlerGrain
 {
   public async Task<DomainResult<AuthResponse.SignIn>> SignIn(AuthRequest.SignIn request, CancellationToken cancellationToken)
   {

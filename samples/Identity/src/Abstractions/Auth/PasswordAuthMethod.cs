@@ -5,30 +5,27 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Flensrocker.Identity.Abstractions.Auth;
 
-/// <summary>
-/// Marker interface for IPasswordHasher
-/// </summary>
-public interface IPasswordAuthMethodUser { }
-
-internal class PasswordAuthMethodUser : IPasswordAuthMethodUser;
-
-public class PasswordAuthMethod(IPasswordHasher<IPasswordAuthMethodUser> passwordHasher) : INamedAuthMethod
+public class PasswordAuthMethod(IPasswordHasher<IAuthUser> passwordHasher) : INamedAuthMethod
 {
-  public static string Name { get; } = IdentityConstants.AuthMethodPassword;
+  public static string Name { get; } = AuthConstants.AuthMethodPassword;
 
-  private static readonly IPasswordAuthMethodUser _user = new PasswordAuthMethodUser();
-  private readonly IPasswordHasher<IPasswordAuthMethodUser> _passwordHasher = passwordHasher;
+  private readonly IPasswordHasher<IAuthUser> _passwordHasher = passwordHasher;
 
-  public async Task<DomainResult<object?>> VerifySecret(string hashedSecret, string secret, CancellationToken cancellationToken)
+  public async Task<DomainResult<object?>> VerifySecret(
+    IAuthUser user,
+    string hashedSecret,
+    string secret,
+    CancellationToken cancellationToken
+  )
   {
-    return _passwordHasher.VerifyHashedPassword(_user, hashedSecret, secret) == PasswordVerificationResult.Failed
+    return _passwordHasher.VerifyHashedPassword(user, hashedSecret, secret) == PasswordVerificationResult.Failed
       ? new DomainResult.BadRequest("Invalid password")
       : DomainResult.Ok;
   }
 
-  public async Task<DomainResult<string>> HashSecret(string secret, CancellationToken cancellationToken)
+  public Task<DomainResult<string>> HashSecret(IAuthUser user, string secret, CancellationToken cancellationToken)
   {
-    return _passwordHasher.HashPassword(_user, secret);
+    return Task.FromResult(DomainResult.Success(_passwordHasher.HashPassword(user, secret)));
   }
 }
 
@@ -38,7 +35,7 @@ public static class PasswordAuthMethodExtensions
   {
     public IServiceCollection AddPasswordAuthMethod()
     {
-      services.TryAddScoped<IPasswordHasher<IPasswordAuthMethodUser>, PasswordHasher<IPasswordAuthMethodUser>>();
+      services.TryAddScoped<IPasswordHasher<IAuthUser>, PasswordHasher<IAuthUser>>();
 
       return services.AddAuthMethod<PasswordAuthMethod>();
     }

@@ -85,12 +85,31 @@ public static class IdentityExtensions
     return authMethodName;
   }
 
-  public static DomainResult<string> ValidateSecret(string? secret, string errorTitle, string errorDetail, string errorKey)
+  public static DomainResult<string> ValidateSecret(
+    string authMethod,
+    string? secret,
+    string errorTitle,
+    string errorDetail,
+    string errorKey
+  )
   {
     if (string.IsNullOrWhiteSpace(secret))
       return new DomainResult.ValidationProblem(errorTitle, errorDetail, errorKey, "The secret is required.");
 
-    return secret;
+    return authMethod switch
+    {
+      AuthConstants.AuthMethodPassword => secret switch
+      {
+        { Length: < AuthConstants.AuthPasswordMinLength } => new DomainResult.ValidationProblem(
+          errorTitle,
+          errorDetail,
+          errorKey,
+          $"The password is too short, min. {AuthConstants.AuthPasswordMinLength} needed."
+        ),
+        _ => secret,
+      },
+      _ => secret,
+    };
   }
 
   extension(UserView.Auth authView)
