@@ -7,11 +7,11 @@ namespace Flensrocker.Identity.Abstractions.Auth;
 
 public class PasswordAuthMethod(IPasswordHasher<IAuthUser> passwordHasher) : INamedAuthMethod
 {
-  public static string Name { get; } = AuthConstants.AuthMethodPassword;
+  static string INamedAuthMethod.Name { get; } = AuthConstants.AuthMethodPassword;
 
   private readonly IPasswordHasher<IAuthUser> _passwordHasher = passwordHasher;
 
-  public async Task<DomainResult<object?>> VerifySecret(
+  async Task<DomainResult<object?>> IAuthMethod.VerifySecret(
     IAuthUser user,
     string hashedSecret,
     string secret,
@@ -23,7 +23,7 @@ public class PasswordAuthMethod(IPasswordHasher<IAuthUser> passwordHasher) : INa
       : DomainResult.Ok;
   }
 
-  public Task<DomainResult<string>> HashSecret(IAuthUser user, string secret, CancellationToken cancellationToken)
+  Task<DomainResult<string>> IAuthMethod.HashSecret(IAuthUser user, string secret, CancellationToken cancellationToken)
   {
     return Task.FromResult(DomainResult.Success(_passwordHasher.HashPassword(user, secret)));
   }

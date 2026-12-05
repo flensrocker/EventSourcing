@@ -9,7 +9,7 @@ public class AuthHandler(IServiceProvider serviceProvider, IDomainEventStore<Use
   private readonly IServiceProvider _serviceProvider = serviceProvider;
   private readonly IDomainEventStore<UserEvent> _eventStore = eventStore;
 
-  public async Task<DomainResult<AuthResponse.SignIn>> SignIn(AuthRequest.SignIn request, CancellationToken cancellationToken)
+  async Task<DomainResult<AuthResponse.SignIn>> IAuthHandler.SignIn(AuthRequest.SignIn request, CancellationToken cancellationToken)
   {
     static DomainResult<string> GetHashedSecret(UserView.Auth authView, string authMethod)
     {
@@ -36,7 +36,7 @@ public class AuthHandler(IServiceProvider serviceProvider, IDomainEventStore<Use
       .ConfigureAwait(false);
   }
 
-  public async Task<DomainResult<AuthResponse.SignUp>> SignUp(AuthRequest.SignUp request, CancellationToken cancellationToken)
+  async Task<DomainResult<AuthResponse.SignUp>> IAuthHandler.SignUp(AuthRequest.SignUp request, CancellationToken cancellationToken)
   {
     var normalizedEmail = request.NormalizedEmail;
 
