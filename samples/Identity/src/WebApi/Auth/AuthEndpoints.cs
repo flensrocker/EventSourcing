@@ -1,13 +1,11 @@
 using Flensrocker.EventSourcing.Abstractions;
 using Flensrocker.EventSourcing.Extensions.AspNetCore;
 using Flensrocker.Identity.Abstractions.Auth;
-using Flensrocker.Identity.Orleans.Client.Auth;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Flensrocker.Identity.WebApi.Auth;
 
@@ -39,9 +37,11 @@ public static class AuthEndpoints
           return await AuthRequest
             .SignIn.Create(email: dto.Email, authMethod: dto.AuthMethod, secret: dto.Secret)
             .Pipe(request =>
-              context
-                .RequestServices.GetRequiredKeyedService<IAuthHandlerGrain>(request.NormalizedEmail)
-                .SignIn(request, context.RequestAborted)
+              context.RequestServices.HandleRequestAsync<AuthRequest.SignIn, AuthResponse.SignIn>(
+                request.NormalizedEmail,
+                request,
+                context.RequestAborted
+              )
             )
             .Pipe(result => SignIn(context, result.User))
             .ToTypedResult();
@@ -64,9 +64,11 @@ public static class AuthEndpoints
           return await AuthRequest
             .SignUp.Create(displayName: dto.DisplayName, email: dto.Email, authMethod: dto.AuthMethod, secret: dto.Secret)
             .Pipe(request =>
-              context
-                .RequestServices.GetRequiredKeyedService<IAuthHandlerGrain>(request.NormalizedEmail)
-                .SignUp(request, context.RequestAborted)
+              context.RequestServices.HandleRequestAsync<AuthRequest.SignUp, AuthResponse.SignUp>(
+                request.NormalizedEmail,
+                request,
+                context.RequestAborted
+              )
             )
             .Pipe(result => SignIn(context, result.User))
             .ToTypedResult();

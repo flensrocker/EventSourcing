@@ -12,11 +12,11 @@ public static class IdentityDomainExtensions
   {
     public IServiceCollection AddIdentity()
     {
-      services.AddScoped<AuthHandler>();
-      services.AddScoped<IAuthHandler>(sp => sp.GetRequiredService<AuthHandler>());
-
       services.AddScoped<UserCommandHandler>();
       services.AddScoped<ICommandHandler<UserEvent, UserCommand, UserCommandState>>(sp => sp.GetRequiredService<UserCommandHandler>());
+
+      services.AddRequestHandler<AuthSignInHandler, AuthRequest.SignIn, AuthResponse.SignIn>();
+      services.AddRequestHandler<AuthSignUpHandler, AuthRequest.SignUp, AuthResponse.SignUp>();
 
       return services;
     }

@@ -27,6 +27,15 @@ public static class EventSourcingExtensions
       return services;
     }
 
+    public IServiceCollection AddRequestHandler<TRequestHandler, TRequest, TResponse>()
+      where TRequestHandler : class, IRequestHandler<TRequest, TResponse>
+    {
+      services.AddScoped<TRequestHandler>();
+      services.AddScoped<IRequestHandler<TRequest, TResponse>>(sp => sp.GetRequiredService<TRequestHandler>());
+
+      return services;
+    }
+
     public IServiceCollection AddViewQuery<TViewQuery, TQueryRequest, TQueryResponse>()
       where TViewQuery : class, IViewQuery<TQueryRequest, TQueryResponse>
     {
@@ -81,6 +90,26 @@ public static class EventSourcingExtensions
     {
       var handler = serviceProvider.GetRequiredKeyedService<ICommandHandler<TCommandBase>>(id);
       return await handler.ExecuteCommand(command).ConfigureAwait(false);
+    }
+
+    public async Task<DomainResult<TResponse>> HandleRequestAsync<TRequest, TResponse>(
+      Guid id,
+      TRequest request,
+      CancellationToken cancellationToken
+    )
+    {
+      var handler = serviceProvider.GetRequiredKeyedService<IRequestHandler<TRequest, TResponse>>(id);
+      return await handler.HandleAsync(request, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<DomainResult<TResponse>> HandleRequestAsync<TRequest, TResponse>(
+      string id,
+      TRequest request,
+      CancellationToken cancellationToken
+    )
+    {
+      var handler = serviceProvider.GetRequiredKeyedService<IRequestHandler<TRequest, TResponse>>(id);
+      return await handler.HandleAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<DomainResult<TProjection>> GetProjection<TProjection>(Guid id, CancellationToken cancellationToken)

@@ -4,39 +4,16 @@ using Flensrocker.Identity.Abstractions.Auth;
 
 namespace Flensrocker.Identity.Domain.Auth;
 
-public class AuthHandler(IServiceProvider serviceProvider, IDomainEventStore<UserEvent> eventStore) : IAuthHandler
+public class AuthSignUpHandler(IServiceProvider serviceProvider, IDomainEventStore<UserEvent> eventStore)
+  : IRequestHandler<AuthRequest.SignUp, AuthResponse.SignUp>
 {
   private readonly IServiceProvider _serviceProvider = serviceProvider;
   private readonly IDomainEventStore<UserEvent> _eventStore = eventStore;
 
-  async Task<DomainResult<AuthResponse.SignIn>> IAuthHandler.SignIn(AuthRequest.SignIn request, CancellationToken cancellationToken)
-  {
-    static DomainResult<string> GetHashedSecret(UserView.Auth authView, string authMethod)
-    {
-      return authView.AuthMethodNameHashedSecretMap.TryGetValue(authMethod, out var hashedSecret)
-        ? hashedSecret
-        : new DomainResult.BadRequest("Signing in with this email is not possible.");
-    }
-
-    var normalizedEmail = request.NormalizedEmail;
-
-    var userId = await _eventStore.ReadMapping(normalizedEmail, null, cancellationToken).ConfigureAwait(false);
-    if (!userId.HasValue)
-      return new DomainResult.BadRequest("Signing in with this email is not possible.");
-
-    var (_, authView) = await _eventStore.ReadStateFromStorage<UserView.Auth>(userId.Value, cancellationToken).ConfigureAwait(false);
-
-    return await _serviceProvider
-      .GetAuthMethod(request.AuthMethod)
-      .Pipe(authMethod =>
-        GetHashedSecret(authView, request.AuthMethod)
-          .Pipe(hashedSecret => authMethod.VerifySecret(authView, hashedSecret, request.Secret, cancellationToken))
-      )
-      .Pipe(_ => DomainResult.Success(new AuthResponse.SignIn { User = authView.ToUser() }))
-      .ConfigureAwait(false);
-  }
-
-  async Task<DomainResult<AuthResponse.SignUp>> IAuthHandler.SignUp(AuthRequest.SignUp request, CancellationToken cancellationToken)
+  async Task<DomainResult<AuthResponse.SignUp>> IRequestHandler<AuthRequest.SignUp, AuthResponse.SignUp>.HandleAsync(
+    AuthRequest.SignUp request,
+    CancellationToken cancellationToken
+  )
   {
     var normalizedEmail = request.NormalizedEmail;
 

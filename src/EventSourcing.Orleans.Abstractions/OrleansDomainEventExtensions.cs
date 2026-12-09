@@ -32,6 +32,35 @@ public static class OrleansDomainEventExtensions
       return services;
     }
 
+    public IServiceCollection AddRequestHandlerGrain<TGrain, TRequest, TResponse>()
+      where TGrain : IRequestHandlerGrain<TRequest, TResponse>
+    {
+      services.AddKeyedScoped<IRequestHandler<TRequest, TResponse>>(KeyedService.AnyKey, (sp, key) =>
+      {
+        if (typeof(IRequestHandlerGrainWithGuidKey<TRequest, TResponse>).IsAssignableFrom(typeof(TGrain)))
+        {
+          if (key is not Guid id)
+            throw new ArgumentException("Key must be Guid");
+
+          var client = sp.GetRequiredService<IClusterClient>();
+          return client.GetGrain<IRequestHandlerGrainWithGuidKey<TRequest, TResponse>>(id);
+        }
+
+        if (typeof(IRequestHandlerGrainWithStringKey<TRequest, TResponse>).IsAssignableFrom(typeof(TGrain)))
+        {
+          if (key is not string sId)
+            throw new ArgumentException("Key must be string");
+
+          var client = sp.GetRequiredService<IClusterClient>();
+          return client.GetGrain<IRequestHandlerGrainWithStringKey<TRequest, TResponse>>(sId);
+        }
+
+        throw new ArgumentException("Key must be Guid or string");
+      });
+
+      return services;
+    }
+
     public IServiceCollection AddMappingGrain<TGrain>()
       where TGrain : class, IGrainWithStringKey
     {
