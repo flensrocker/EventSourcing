@@ -37,13 +37,14 @@ public static class AuthEndpoints
           return await AuthRequest
             .SignIn.Create(email: dto.Email, authMethod: dto.AuthMethod, secret: dto.Secret)
             .Pipe(request =>
-              context.RequestServices.HandleRequestAsync<AuthRequest.SignIn, AuthResponse.SignIn>(
+              context.RequestServices.HandleRequestAsync<AuthRequest, AuthResponse>(
                 request.NormalizedEmail,
                 request,
                 context.RequestAborted
               )
             )
-            .Pipe(result => SignIn(context, result.User))
+            .Pipe(result => GetUser(result))
+            .Pipe(user => SignIn(context, user))
             .ToTypedResult();
         })
         .AllowAnonymous();
@@ -64,19 +65,32 @@ public static class AuthEndpoints
           return await AuthRequest
             .SignUp.Create(displayName: dto.DisplayName, email: dto.Email, authMethod: dto.AuthMethod, secret: dto.Secret)
             .Pipe(request =>
-              context.RequestServices.HandleRequestAsync<AuthRequest.SignUp, AuthResponse.SignUp>(
+              context.RequestServices.HandleRequestAsync<AuthRequest, AuthResponse>(
                 request.NormalizedEmail,
                 request,
                 context.RequestAborted
               )
             )
-            .Pipe(result => SignIn(context, result.User))
+            .Pipe(result => GetUser(result))
+            .Pipe(user => SignIn(context, user))
             .ToTypedResult();
         })
         .AllowAnonymous();
 
       return builder;
     }
+  }
+
+  private static DomainResult<User> GetUser(AuthResponse authResponse)
+  {
+    var user = authResponse switch
+    {
+      AuthResponse.SignIn signInResponse => signInResponse.User,
+      AuthResponse.SignUp signUpResponse => signUpResponse.User,
+      _ => null,
+    };
+
+    return user is null ? new DomainResult.InternalError("Something went wrong!") : user;
   }
 
   private static async Task<DomainResult<object?>> SignIn(HttpContext context, User user)

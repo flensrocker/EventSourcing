@@ -15,8 +15,7 @@ public static class IdentityDomainExtensions
       services.AddScoped<UserCommandHandler>();
       services.AddScoped<ICommandHandler<UserEvent, UserCommand, UserCommandState>>(sp => sp.GetRequiredService<UserCommandHandler>());
 
-      services.AddRequestHandler<AuthSignInHandler, AuthRequest.SignIn, AuthResponse.SignIn>();
-      services.AddRequestHandler<AuthSignUpHandler, AuthRequest.SignUp, AuthResponse.SignUp>();
+      services.AddRequestHandler<AuthHandler, AuthRequest, AuthResponse>();
 
       return services;
     }

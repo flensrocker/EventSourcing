@@ -13,16 +13,7 @@ public static class IdentityOrleansClientExtensions
     {
       services.AddCommandHandlerGrain<UserCommand>();
 
-      services.AddRequestHandlerGrain<
-        IRequestHandlerGrainWithStringKey<AuthRequest.SignIn, AuthResponse.SignIn>,
-        AuthRequest.SignIn,
-        AuthResponse.SignIn
-      >();
-      services.AddRequestHandlerGrain<
-        IRequestHandlerGrainWithStringKey<AuthRequest.SignUp, AuthResponse.SignUp>,
-        AuthRequest.SignUp,
-        AuthResponse.SignUp
-      >();
+      services.AddRequestHandlerGrain<IRequestHandlerGrainWithStringKey<AuthRequest, AuthResponse>, AuthRequest, AuthResponse>();
 
       return services;
     }
