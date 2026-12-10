@@ -3,132 +3,6 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Flensrocker.EventSourcing.Abstractions;
 
-public static class DomainResult
-{
-  public struct BadRequest
-  {
-    public string? Message { get; init; }
-
-    public BadRequest(string? message)
-    {
-      Message = message;
-    }
-  }
-
-  public struct Forbid { }
-
-  public struct InternalError
-  {
-    public string? Message { get; init; }
-
-    public InternalError(string? message)
-    {
-      Message = message;
-    }
-  }
-
-  public struct NotFound
-  {
-    public string? Message { get; init; }
-
-    public NotFound(string? message)
-    {
-      Message = message;
-    }
-  }
-
-  public static DomainResult<T> Success<T>(T value) => new DomainResult<T>.Success { Value = value };
-
-  public static readonly DomainResult<object?> Ok = new DomainResult<object?>.Success { Value = null };
-
-  public struct Unauthorized { }
-
-  public struct ValidationProblem
-  {
-    public string Title { get; init; } = "";
-
-    public string Detail { get; init; } = "";
-
-    public ImmutableDictionary<string, string[]> Errors { get; private set; } = ImmutableDictionary<string, string[]>.Empty;
-
-    public bool HasErrors
-    {
-      get => Errors.Count > 0;
-    }
-
-    public ValidationProblem() { }
-
-    public ValidationProblem(string title, string detail, string errorKey, string errorMessage)
-    {
-      Title = title;
-      Detail = detail;
-      AddError(errorKey, errorMessage);
-    }
-
-    public ValidationProblem AddError(string key, string[] messages)
-    {
-      if (Errors.TryGetValue(key, out var existingMessages))
-        Errors = Errors.SetItem(key, existingMessages.Concat(messages).ToArray());
-      else
-        Errors = Errors.Add(key, messages);
-
-      return this;
-    }
-
-    public ValidationProblem AddError(string key, string message) => AddError(key, [message]);
-  }
-
-  public static DomainResult<object?> TryCatch(Action operation)
-  {
-    try
-    {
-      operation();
-      return Ok;
-    }
-    catch (Exception ex)
-    {
-      return new DomainResult<object?>.InternalError { Message = ex.Message };
-    }
-  }
-
-  public static async Task<DomainResult<object?>> TryCatch(Func<Task> operation)
-  {
-    try
-    {
-      await operation().ConfigureAwait(false);
-      return Ok;
-    }
-    catch (Exception ex)
-    {
-      return new DomainResult<object?>.InternalError { Message = ex.Message };
-    }
-  }
-
-  public static DomainResult<T> TryCatch<T>(Func<T> operation)
-  {
-    try
-    {
-      return operation();
-    }
-    catch (Exception ex)
-    {
-      return new DomainResult<T>.InternalError { Message = ex.Message };
-    }
-  }
-
-  public static async Task<DomainResult<T>> TryCatch<T>(Func<Task<T>> operation)
-  {
-    try
-    {
-      return await operation().ConfigureAwait(false);
-    }
-    catch (Exception ex)
-    {
-      return new DomainResult<T>.InternalError { Message = ex.Message };
-    }
-  }
-}
-
 [GenerateSerializer]
 [Alias($"{EventSourcingConstants.DomainResult.Base}`1")]
 public abstract class DomainResult<T>
@@ -258,6 +132,68 @@ public abstract class DomainResult<T>
   public static implicit operator Task<DomainResult<T>>(DomainResult<T> result) => Task.FromResult(result);
 }
 
+public static class DomainResult
+{
+  public readonly struct BadRequest(string? message)
+  {
+    public string? Message { get; init; } = message;
+  }
+
+  public struct Forbid { }
+
+  public readonly struct InternalError(string? message)
+  {
+    public string? Message { get; init; } = message;
+  }
+
+  public readonly struct NotFound(string? message)
+  {
+    public string? Message { get; init; } = message;
+  }
+
+  public static DomainResult<T> Success<T>(T value) => new DomainResult<T>.Success { Value = value };
+
+  public static readonly DomainResult<object?> Ok = new DomainResult<object?>.Success { Value = null };
+
+  public readonly struct Unauthorized { }
+
+  // TODO make a ValidationProblemBuilder which return success if no errors
+  public struct ValidationProblem
+  {
+    public string Title { get; init; } = "";
+
+    public string Detail { get; init; } = "";
+
+    public ImmutableDictionary<string, string[]> Errors { get; private set; } = ImmutableDictionary<string, string[]>.Empty;
+
+    public readonly bool HasErrors
+    {
+      get => Errors.Count > 0;
+    }
+
+    public ValidationProblem() { }
+
+    public ValidationProblem(string title, string detail, string errorKey, string errorMessage)
+    {
+      Title = title;
+      Detail = detail;
+      AddError(errorKey, errorMessage);
+    }
+
+    public ValidationProblem AddError(string key, string[] messages)
+    {
+      if (Errors.TryGetValue(key, out var existingMessages))
+        Errors = Errors.SetItem(key, existingMessages.Concat(messages).ToArray());
+      else
+        Errors = Errors.Add(key, messages);
+
+      return this;
+    }
+
+    public ValidationProblem AddError(string key, string message) => AddError(key, [message]);
+  }
+}
+
 public static class DomainResultExtensions
 {
   extension<T>(DomainResult<T> result)
@@ -328,6 +264,56 @@ public static class DomainResultExtensions
     {
       var result = await asyncResult.ConfigureAwait(false);
       return await result.Pipe(onSuccessAsync).ConfigureAwait(false);
+    }
+  }
+
+  public static DomainResult<object?> TryCatch(Action operation)
+  {
+    try
+    {
+      operation();
+      return DomainResult.Ok;
+    }
+    catch (Exception ex)
+    {
+      return new DomainResult<object?>.InternalError { Message = ex.Message };
+    }
+  }
+
+  public static async Task<DomainResult<object?>> TryCatch(Func<Task> operation)
+  {
+    try
+    {
+      await operation().ConfigureAwait(false);
+      return DomainResult.Ok;
+    }
+    catch (Exception ex)
+    {
+      return new DomainResult<object?>.InternalError { Message = ex.Message };
+    }
+  }
+
+  public static DomainResult<T> TryCatch<T>(Func<T> operation)
+  {
+    try
+    {
+      return operation();
+    }
+    catch (Exception ex)
+    {
+      return new DomainResult<T>.InternalError { Message = ex.Message };
+    }
+  }
+
+  public static async Task<DomainResult<T>> TryCatch<T>(Func<Task<T>> operation)
+  {
+    try
+    {
+      return await operation().ConfigureAwait(false);
+    }
+    catch (Exception ex)
+    {
+      return new DomainResult<T>.InternalError { Message = ex.Message };
     }
   }
 }
