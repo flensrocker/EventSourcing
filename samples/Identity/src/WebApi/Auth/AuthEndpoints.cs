@@ -83,14 +83,12 @@ public static class AuthEndpoints
 
   private static DomainResult<User> GetUser(AuthResponse authResponse)
   {
-    var user = authResponse switch
+    return authResponse switch
     {
       AuthResponse.SignIn signInResponse => signInResponse.User,
       AuthResponse.SignUp signUpResponse => signUpResponse.User,
-      _ => null,
+      _ => new DomainResult.InternalError("Unknown response type"),
     };
-
-    return user is null ? new DomainResult.InternalError("Something went wrong!") : user;
   }
 
   private static async Task<DomainResult<object?>> SignIn(HttpContext context, User user)
