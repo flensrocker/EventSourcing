@@ -52,7 +52,7 @@ public static class AuthEndpoints
       builder
         .MapPut("sign-out", static async (HttpContext context) =>
         {
-          // TODO send SignOut to backend?
+          // TODO Send SignOut to backend? Where to get NormalizedEmail? Special Claim?
           await context.SignOutAsync(IdentityWebApiConstants.AuthenticationScheme);
 
           return TypedResults.Ok();
