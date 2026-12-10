@@ -39,11 +39,11 @@ public static class OrleansDomainEventExtensions
       {
         if (typeof(IRequestHandlerGrainWithGuidKey<TRequest, TResponse>).IsAssignableFrom(typeof(TGrain)))
         {
-          if (key is not Guid id)
+          if (key is not Guid gId)
             throw new ArgumentException("Key must be Guid");
 
           var client = sp.GetRequiredService<IClusterClient>();
-          return client.GetGrain<IRequestHandlerGrainWithGuidKey<TRequest, TResponse>>(id);
+          return client.GetGrain<IRequestHandlerGrainWithGuidKey<TRequest, TResponse>>(gId);
         }
 
         if (typeof(IRequestHandlerGrainWithStringKey<TRequest, TResponse>).IsAssignableFrom(typeof(TGrain)))

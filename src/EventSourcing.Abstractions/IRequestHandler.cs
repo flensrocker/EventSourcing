@@ -1,4 +1,4 @@
-﻿namespace Flensrocker.EventSourcing.Abstractions;
+namespace Flensrocker.EventSourcing.Abstractions;
 
 public interface IRequestHandler<TRequest, TResponse>
 {

@@ -67,10 +67,7 @@ public class AuthHandler(IServiceProvider serviceProvider, IDomainEventStore<Use
   async Task<DomainResult<Guid>> GetUserId(string normalizedEmail, CancellationToken cancellationToken)
   {
     var userId = await _eventStore.ReadMapping(normalizedEmail, null, cancellationToken).ConfigureAwait(false);
-    if (userId.HasValue)
-      return userId.Value;
-
-    return new DomainResult.BadRequest("Signing in with this email is not possible.");
+    return userId.HasValue ? userId.Value : new DomainResult.BadRequest("Signing in with this email is not possible.");
   }
 
   async Task<DomainResult<UserView.Auth>> GetAuthView(Guid userId, CancellationToken cancellationToken)
