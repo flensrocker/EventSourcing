@@ -69,10 +69,10 @@ public class AuthHandler(IServiceProvider serviceProvider, IDomainEventStore<Use
       .ConfigureAwait(false);
   }
 
-  async Task<DomainResult<Guid>> GetUserId(string normalizedEmail, CancellationToken cancellationToken)
+  async Task<DomainResult<Guid>> GetUserId(string normalizedUsername, CancellationToken cancellationToken)
   {
-    var userId = await _eventStore.ReadMapping(normalizedEmail, null, cancellationToken).ConfigureAwait(false);
-    return userId.HasValue ? userId.Value : new DomainResult.BadRequest("Signing in with this email is not possible.");
+    var userId = await _eventStore.ReadMapping(normalizedUsername, null, cancellationToken).ConfigureAwait(false);
+    return userId.HasValue ? userId.Value : new DomainResult.BadRequest("Signing in with this username is not possible.");
   }
 
   async Task<DomainResult<UserView.Auth>> GetAuthView(Guid userId, CancellationToken cancellationToken)
@@ -85,12 +85,12 @@ public class AuthHandler(IServiceProvider serviceProvider, IDomainEventStore<Use
   {
     return authView.AuthMethodNameHashedSecretMap.TryGetValue(authMethod, out var hashedSecret)
       ? hashedSecret
-      : new DomainResult.BadRequest("Signing in with this email is not possible.");
+      : new DomainResult.BadRequest("Signing in with this username is not possible.");
   }
 
-  async Task<DomainResult<Guid>> CreateUserIdAsync(string normalizedEmail, CancellationToken cancellationToken)
+  async Task<DomainResult<Guid>> CreateUserIdAsync(string normalizedUsername, CancellationToken cancellationToken)
   {
-    var userId = await _eventStore.ReadMapping(normalizedEmail, null, cancellationToken).ConfigureAwait(false);
+    var userId = await _eventStore.ReadMapping(normalizedUsername, null, cancellationToken).ConfigureAwait(false);
 
     if (userId.HasValue)
     {
@@ -99,13 +99,13 @@ public class AuthHandler(IServiceProvider serviceProvider, IDomainEventStore<Use
       var (_, authView) = await _eventStore.ReadStateFromStorage<UserView.Auth>(userId.Value, cancellationToken).ConfigureAwait(false);
 
       if (authView.Version > 0)
-        return new DomainResult.BadRequest("Signing up with this email is not possible.");
+        return new DomainResult.BadRequest("Signing up with this username is not possible.");
     }
     else
     {
       userId = Guid.CreateVersion7();
 
-      if (!await _eventStore.StoreMapping(normalizedEmail, null, userId.Value, cancellationToken).ConfigureAwait(false))
+      if (!await _eventStore.StoreMapping(normalizedUsername, null, userId.Value, cancellationToken).ConfigureAwait(false))
         return new DomainResult.InternalError("Something went wrong!");
     }
 
