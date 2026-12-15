@@ -10,12 +10,12 @@ public abstract partial record UserEvent
   public sealed record Registered : UserEvent
   {
     [Id(0)]
-    [JsonPropertyName("DisplayName")]
-    public required string DisplayName { get; init; }
+    [JsonPropertyName("Username")]
+    public required string Username { get; init; }
 
     [Id(1)]
-    [JsonPropertyName("Email")]
-    public required string Email { get; init; }
+    [JsonPropertyName("DisplayName")]
+    public required string DisplayName { get; init; }
 
     [Id(2)]
     [JsonPropertyName("AuthMethodName")]

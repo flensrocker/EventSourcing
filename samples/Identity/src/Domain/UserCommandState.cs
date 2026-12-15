@@ -15,22 +15,7 @@ public sealed class UserCommandState : IAuthUser, IDomainEventVersionable, IUser
   [Id(1)]
   public int Version { get; private set; }
 
-  [Id(2)]
-  public ImmutableHashSet<string> UnconfirmedEmails { get; private set; } = [];
-
-  [Id(3)]
-  public ImmutableHashSet<string> ConfirmedEmails { get; private set; } = [];
-
-  void IUserEventProjectable.Apply(DomainEventMetadata metadata, UserEvent.Confirmed payload)
-  {
-    UnconfirmedEmails = UnconfirmedEmails.Remove(payload.Email);
-    ConfirmedEmails = ConfirmedEmails.Add(payload.Email);
-  }
-
-  void IUserEventProjectable.Apply(DomainEventMetadata metadata, UserEvent.Registered payload)
-  {
-    UnconfirmedEmails = UnconfirmedEmails.Add(payload.Email);
-  }
+  void IUserEventProjectable.Apply(DomainEventMetadata metadata, UserEvent.Registered payload) { }
 
   public void Apply(DomainEvent @event)
   {

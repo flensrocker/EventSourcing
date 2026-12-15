@@ -11,12 +11,12 @@ public abstract partial record UserCommand
   public sealed record Register : UserCommand
   {
     [Id(0)]
-    [JsonPropertyName("DisplayName")]
-    public required string DisplayName { get; init; }
+    [JsonPropertyName("Username")]
+    public required string Username { get; init; }
 
     [Id(1)]
-    [JsonPropertyName("Email")]
-    public required string Email { get; init; }
+    [JsonPropertyName("DisplayName")]
+    public required string DisplayName { get; init; }
 
     [Id(2)]
     [JsonPropertyName("AuthMethod")]
@@ -32,25 +32,25 @@ public abstract partial record UserCommand
     private const string _errorTitle = "Invalid 'Register' command";
     private const string _errorDetail = "The user cannot be registered.";
 
-    public static DomainResult<Register> Create(string? displayName, string? email, string? authMethodName, string? secret)
+    public static DomainResult<Register> Create(string? username, string? displayName, string? authMethodName, string? secret)
     {
       return IdentityExtensions
-        .ValidateDisplayName(displayName, _errorTitle, _errorDetail, nameof(DisplayName))
-        .Pipe(validatedDisplayName =>
+        .ValidateUsername(username, _errorTitle, _errorDetail, nameof(Username))
+        .Pipe(validatedUsername =>
           IdentityExtensions
-            .ValidateEmail(email, _errorTitle, _errorDetail, nameof(Email))
-            .Pipe(validatedEmail =>
+            .ValidateDisplayName(displayName, _errorTitle, _errorDetail, nameof(DisplayName))
+            .Pipe(validatedDisplayName =>
               IdentityExtensions
-                .ValidateAuthMethod(authMethodName, _errorTitle, _errorDetail, nameof(Email))
+                .ValidateAuthMethod(authMethodName, _errorTitle, _errorDetail, nameof(AuthMethodName))
                 .Pipe(validatedAuthMethod =>
                   IdentityExtensions
-                    .ValidateSecret(validatedAuthMethod, secret, _errorTitle, _errorDetail, nameof(Email))
+                    .ValidateSecret(validatedAuthMethod, secret, _errorTitle, _errorDetail, nameof(Secret))
                     .Pipe(validatedSecret =>
                       DomainResult.Success(
                         new Register
                         {
                           DisplayName = validatedDisplayName,
-                          Email = validatedEmail.Email,
+                          Username = validatedUsername.Username,
                           AuthMethodName = validatedAuthMethod,
                           Secret = validatedSecret,
                         }

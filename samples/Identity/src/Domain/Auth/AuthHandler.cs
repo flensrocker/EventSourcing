@@ -25,7 +25,7 @@ public class AuthHandler(IServiceProvider serviceProvider, IDomainEventStore<Use
 
   async Task<DomainResult<AuthResponse>> HandleSignInAsync(AuthRequest.SignIn request, CancellationToken cancellationToken)
   {
-    return await GetUserId(request.NormalizedEmail, cancellationToken)
+    return await GetUserId(request.NormalizedUsername, cancellationToken)
       .Pipe(userId => GetAuthView(userId, cancellationToken))
       .Pipe(authView =>
         _serviceProvider
@@ -42,14 +42,19 @@ public class AuthHandler(IServiceProvider serviceProvider, IDomainEventStore<Use
   async Task<DomainResult<AuthResponse>> HandleSignUpAsync(AuthRequest.SignUp request, CancellationToken cancellationToken)
   {
     return await UserCommand
-      .Register.Create(displayName: request.DisplayName, email: request.Email, authMethodName: request.AuthMethod, secret: request.Secret)
+      .Register.Create(
+        username: request.Username,
+        displayName: request.DisplayName,
+        authMethodName: request.AuthMethod,
+        secret: request.Secret
+      )
       .Pipe(registerCommand =>
-        CreateUserIdAsync(request.NormalizedEmail, cancellationToken)
+        CreateUserIdAsync(request.NormalizedUsername, cancellationToken)
           .Pipe(async userId =>
           {
             var registerResult = await _serviceProvider.ExecuteCommandAsync<UserCommand>(userId, registerCommand).ConfigureAwait(false);
             if (!registerResult.IsSuccess())
-              await _eventStore.ClearMapping(request.NormalizedEmail, null, cancellationToken).ConfigureAwait(false);
+              await _eventStore.ClearMapping(request.NormalizedUsername, null, cancellationToken).ConfigureAwait(false);
 
             return await registerResult
               .Pipe(async _ =>

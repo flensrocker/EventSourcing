@@ -7,7 +7,7 @@ POST http://{{host}}:{{port}}/api/identity/auth/sign-in
 Content-Type: application/json
 
 {
-  "Email": "user1@flensrocker.de",
+  "Username": "user1",
   "AuthMethod": "Password",
   "Secret": "... SECRET ..."
 }
@@ -26,8 +26,8 @@ POST http://{{host}}:{{port}}/api/identity/auth/sign-up
 Content-Type: application/json
 
 {
+  "Username": "user1",
   "DisplayName": "User 1",
-  "Email": "user1@flensrocker.de",
   "AuthMethod": "Password",
   "Secret": "... SECRET ..."
 }

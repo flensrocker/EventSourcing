@@ -13,15 +13,15 @@ public static class AuthEndpoints
 {
   public record SignInDto
   {
-    public string? Email { get; init; }
+    public string? Username { get; init; }
     public string? AuthMethod { get; init; }
     public string? Secret { get; init; }
   }
 
   public record SignUpDto
   {
+    public string? Username { get; init; }
     public string? DisplayName { get; init; }
-    public string? Email { get; init; }
     public string? AuthMethod { get; init; }
     public string? Secret { get; init; }
   }
@@ -35,10 +35,10 @@ public static class AuthEndpoints
         .MapPost("sign-in", static async (HttpContext context, [FromBody] SignInDto dto) =>
         {
           return await AuthRequest
-            .SignIn.Create(email: dto.Email, authMethod: dto.AuthMethod, secret: dto.Secret)
+            .SignIn.Create(username: dto.Username, authMethod: dto.AuthMethod, secret: dto.Secret)
             .Pipe(request =>
               context.RequestServices.HandleRequestAsync<AuthRequest, AuthResponse>(
-                request.NormalizedEmail,
+                request.NormalizedUsername,
                 request,
                 context.RequestAborted
               )
@@ -63,10 +63,10 @@ public static class AuthEndpoints
         .MapPost("sign-up", static async (HttpContext context, [FromBody] SignUpDto dto) =>
         {
           return await AuthRequest
-            .SignUp.Create(displayName: dto.DisplayName, email: dto.Email, authMethod: dto.AuthMethod, secret: dto.Secret)
+            .SignUp.Create(username: dto.Username, displayName: dto.DisplayName, authMethod: dto.AuthMethod, secret: dto.Secret)
             .Pipe(request =>
               context.RequestServices.HandleRequestAsync<AuthRequest, AuthResponse>(
-                request.NormalizedEmail,
+                request.NormalizedUsername,
                 request,
                 context.RequestAborted
               )

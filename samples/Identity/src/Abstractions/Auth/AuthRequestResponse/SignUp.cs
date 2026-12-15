@@ -14,12 +14,12 @@ public abstract partial record AuthRequest
     public required string DisplayName { get; init; }
 
     [Id(1)]
-    [JsonPropertyName("Email")]
-    public required string Email { get; init; }
+    [JsonPropertyName("Username")]
+    public required string Username { get; init; }
 
     [Id(2)]
-    [JsonPropertyName("NormalizedEmail")]
-    public required string NormalizedEmail { get; init; }
+    [JsonPropertyName("NormalizedUsername")]
+    public required string NormalizedUsername { get; init; }
 
     [Id(3)]
     [JsonPropertyName("AuthMethod")]
@@ -32,16 +32,16 @@ public abstract partial record AuthRequest
     private const string _errorTitle = "Invalid 'SignUp' request";
     private const string _errorDetail = "You cannot sign up.";
 
-    public static DomainResult<SignUp> Create(string? displayName, string? email, string? authMethod, string? secret)
+    public static DomainResult<SignUp> Create(string? username, string? displayName, string? authMethod, string? secret)
     {
       // TODO aggreagte all errors
       return IdentityExtensions
-        .ValidateDisplayName(displayName, _errorTitle, _errorDetail, nameof(DisplayName))
-        .Pipe(validatedDisplayName =>
-          IdentityExtensions
-            .ValidateEmail(email, _errorTitle, _errorDetail, nameof(Email))
-            .Pipe(
-              (validatedEmail) =>
+        .ValidateUsername(username, _errorTitle, _errorDetail, nameof(Username))
+        .Pipe(
+          (validatedUsername) =>
+            IdentityExtensions
+              .ValidateDisplayName(displayName, _errorTitle, _errorDetail, nameof(DisplayName))
+              .Pipe(validatedDisplayName =>
                 IdentityExtensions
                   .ValidateAuthMethod(authMethod, _errorTitle, _errorDetail, nameof(AuthMethod))
                   .Pipe(validatedAuthMethod =>
@@ -52,15 +52,15 @@ public abstract partial record AuthRequest
                           new SignUp
                           {
                             DisplayName = validatedDisplayName,
-                            Email = validatedEmail.Email,
-                            NormalizedEmail = validatedEmail.NormalizedEmail,
+                            Username = validatedUsername.Username,
+                            NormalizedUsername = validatedUsername.NormalizedUsername,
                             AuthMethod = validatedAuthMethod,
                             Secret = validatedSecret,
                           }
                         )
                       )
                   )
-            )
+              )
         );
     }
   }

@@ -19,9 +19,9 @@ public static class IdentityExtensions
     }
   }
 
-  public static string NormalizeDisplayName(string displayName)
+  public static string NormalizeUsername(string username)
   {
-    return displayName.Trim();
+    return username.Trim().ToLowerInvariant();
   }
 
   public static string NormalizeEmail(string email)
@@ -33,6 +33,32 @@ public static class IdentityExtensions
   {
     public EventSourcingJsonSerializerOptions AddIdentityJsonOptions() =>
       jsonOptions.Add(IdentityJsonSerializerContext.Default).Add<UserEvent>(IdentityConstants.UserEvent.Base);
+  }
+
+  private static readonly char[] _invalidUsernameCharacters = ['\r', '\n', '\t', ' '];
+
+  public static DomainResult<(string Username, string NormalizedUsername)> ValidateUsername(
+    string? username,
+    string errorTitle,
+    string errorDetail,
+    string errorKey
+  )
+  {
+    username = username?.Trim();
+
+    if (string.IsNullOrWhiteSpace(username))
+      return new DomainResult.ValidationProblem(errorTitle, errorDetail, errorKey, "The username is required.");
+    if (username.Length > IdentityConstants.UserUsernameMaxLength)
+      return new DomainResult.ValidationProblem(
+        errorTitle,
+        errorDetail,
+        errorKey,
+        $"The username is too long, max. {IdentityConstants.UserUsernameMaxLength} allowed."
+      );
+    if (username.IndexOfAny(_invalidUsernameCharacters) >= 0)
+      return new DomainResult.ValidationProblem(errorTitle, errorDetail, errorKey, "The username contains invalid characters.");
+
+    return (username, NormalizeUsername(username));
   }
 
   private static readonly char[] _invalidDisplayNameCharacters = ['\r', '\n', '\t'];
@@ -116,7 +142,12 @@ public static class IdentityExtensions
   {
     public User ToUser()
     {
-      UserClaim[] claims = [new() { Type = ClaimTypes.Name, Value = authView.DisplayName }, .. authView.AdditionalClaims];
+      UserClaim[] claims =
+      [
+        new() { Type = ClaimTypes.Name, Value = authView.Username },
+        new() { Type = ClaimTypes.GivenName, Value = authView.DisplayName },
+        .. authView.AdditionalClaims,
+      ];
 
       return new User { UserId = authView.UserId, Claims = claims };
     }

@@ -10,12 +10,12 @@ public abstract partial record AuthRequest
   public sealed record SignIn : AuthRequest
   {
     [Id(0)]
-    [JsonPropertyName("Email")]
-    public required string Email { get; init; }
+    [JsonPropertyName("Username")]
+    public required string Username { get; init; }
 
     [Id(1)]
-    [JsonPropertyName("NormalizedEmail")]
-    public required string NormalizedEmail { get; init; }
+    [JsonPropertyName("NormalizedUsername")]
+    public required string NormalizedUsername { get; init; }
 
     [Id(2)]
     [JsonPropertyName("AuthMethod")]
@@ -28,13 +28,13 @@ public abstract partial record AuthRequest
     private const string _errorTitle = "Invalid 'SignIn' request";
     private const string _errorDetail = "You cannot sign in.";
 
-    public static DomainResult<SignIn> Create(string? email, string? authMethod, string? secret)
+    public static DomainResult<SignIn> Create(string? username, string? authMethod, string? secret)
     {
       // TODO aggreagte all errors
       return IdentityExtensions
-        .ValidateEmail(email, _errorTitle, _errorDetail, nameof(Email))
+        .ValidateUsername(username, _errorTitle, _errorDetail, nameof(Username))
         .Pipe(
-          (validatedEmail) =>
+          (validatedUsername) =>
             IdentityExtensions
               .ValidateAuthMethod(authMethod, _errorTitle, _errorDetail, nameof(AuthMethod))
               .Pipe(validatedAuthMethod =>
@@ -44,8 +44,8 @@ public abstract partial record AuthRequest
                     DomainResult.Success(
                       new SignIn
                       {
-                        Email = validatedEmail.Email,
-                        NormalizedEmail = validatedEmail.NormalizedEmail,
+                        Username = validatedUsername.Username,
+                        NormalizedUsername = validatedUsername.NormalizedUsername,
                         AuthMethod = validatedAuthMethod,
                         Secret = validatedSecret,
                       }

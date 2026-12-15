@@ -4,19 +4,18 @@ public static class IdentityConstants
 {
   public const string Module = "Identity";
 
+  public const int UserUsernameMaxLength = 50;
   public const int UserDisplayNameMaxLength = 100;
 
   public static class UserCommand
   {
     public const string Base = $"{Module}_UserCommand";
-    public const string Confirm = $"{Base}_Confirm";
     public const string Register = $"{Base}_Register";
   }
 
   public static class UserEvent
   {
     public const string Base = $"{Module}_UserEvent";
-    public const string Confirmed = $"{Base}_Confirmed";
     public const string Registered = $"{Base}_Registered";
   }
 

@@ -16,23 +16,12 @@ internal sealed class UserCommandHandler(IServiceProvider serviceProvider) : ICo
     return await (
       command switch
       {
-        UserCommand.Confirm cmd => Task.FromResult(Confirm(state, cmd)),
         UserCommand.Register cmd => Register(state, cmd),
         _ => Task.FromResult<DomainResult<UserEvent[]>>(
           new DomainResult<UserEvent[]>.InternalError { Message = $"Unhandled conmmand {command?.GetType().FullName}" }
         ),
       }
     ).ConfigureAwait(false);
-  }
-
-  private static DomainResult<UserEvent[]> Confirm(UserCommandState state, UserCommand.Confirm command)
-  {
-    return command switch
-    {
-      _ when state.Version == 0 => new DomainResult.NotFound("The user does not exist."),
-      _ when state.ConfirmedEmails.Contains(command.Email) => (UserEvent[])[],
-      _ => (UserEvent[])[new UserEvent.Confirmed { Email = command.Email }],
-    };
   }
 
   private async Task<DomainResult<UserEvent[]>> Register(UserCommandState state, UserCommand.Register command)
@@ -50,8 +39,8 @@ internal sealed class UserCommandHandler(IServiceProvider serviceProvider) : ICo
               [
                 new UserEvent.Registered
                 {
+                  Username = command.Username,
                   DisplayName = command.DisplayName,
-                  Email = command.Email,
                   AuthMethodName = command.AuthMethodName,
                   HashedSecret = hashedSecret,
                 },
