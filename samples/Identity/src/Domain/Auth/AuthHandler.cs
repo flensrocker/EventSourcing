@@ -50,21 +50,12 @@ public class AuthHandler(IServiceProvider serviceProvider, IDomainEventStore<Use
       )
       .Pipe(registerCommand =>
         CreateUserIdAsync(request.NormalizedUsername, cancellationToken)
-          .Pipe(async userId =>
-          {
-            var registerResult = await _serviceProvider.ExecuteCommandAsync<UserCommand>(userId, registerCommand).ConfigureAwait(false);
-            if (!registerResult.IsSuccess())
-              await _eventStore.ClearMapping(request.NormalizedUsername, null, cancellationToken).ConfigureAwait(false);
-
-            return await registerResult
-              .Pipe(async _ =>
-              {
-                var (_, authView) = await _eventStore.ReadStateFromStorage<UserView.Auth>(userId, cancellationToken).ConfigureAwait(false);
-
-                return DomainResult.Success<AuthResponse>(new AuthResponse.SignUp { User = authView.ToUser() });
-              })
-              .ConfigureAwait(false);
-          })
+          .Pipe(
+            userId => _serviceProvider.ExecuteCommandAsync<UserCommand>(userId, registerCommand).Pipe(_ => DomainResult.Success(userId)),
+            onErrorAsync: () => _eventStore.ClearMapping(request.NormalizedUsername, null, cancellationToken)
+          )
+          .Pipe(userId => GetAuthView(userId, cancellationToken))
+          .Pipe(authView => DomainResult.Success<AuthResponse>(new AuthResponse.SignUp { User = authView.ToUser() }))
       )
       .ConfigureAwait(false);
   }

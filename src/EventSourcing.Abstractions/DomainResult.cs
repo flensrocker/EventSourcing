@@ -265,6 +265,12 @@ public static class DomainResultExtensions
       var result = await asyncResult.ConfigureAwait(false);
       return await result.Pipe(onSuccessAsync).ConfigureAwait(false);
     }
+
+    public async Task<DomainResult<TOut>> Pipe<TOut>(Func<T, Task<DomainResult<TOut>>> onSuccessAsync, Func<Task> onErrorAsync)
+    {
+      var result = await asyncResult.ConfigureAwait(false);
+      return await result.Pipe(onSuccessAsync, onErrorAsync).ConfigureAwait(false);
+    }
   }
 
   public static DomainResult<object?> TryCatch(Action operation)
