@@ -93,6 +93,15 @@ public static class EventSourcingExtensions
     }
 
     public async Task<DomainResult<TResponse>> HandleRequestAsync<TRequest, TResponse>(
+      TRequest request,
+      CancellationToken cancellationToken
+    )
+    {
+      var handler = serviceProvider.GetRequiredService<IRequestHandler<TRequest, TResponse>>();
+      return await handler.HandleAsync(request, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<DomainResult<TResponse>> HandleRequestAsync<TRequest, TResponse>(
       Guid id,
       TRequest request,
       CancellationToken cancellationToken

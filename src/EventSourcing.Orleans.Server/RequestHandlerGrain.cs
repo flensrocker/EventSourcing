@@ -9,8 +9,7 @@ public abstract class RequestHandlerGrain<TRequest, TResponse> : Grain, IRequest
   public async Task<DomainResult<TResponse>> HandleAsync(TRequest request, CancellationToken cancellationToken)
   {
     await using var requestScope = ServiceProvider.CreateAsyncScope();
-    var requestHandler = requestScope.ServiceProvider.GetRequiredService<IRequestHandler<TRequest, TResponse>>();
-    return await requestHandler.HandleAsync(request, cancellationToken);
+    return await requestScope.ServiceProvider.HandleRequestAsync<TRequest, TResponse>(request, cancellationToken);
   }
 }
 
