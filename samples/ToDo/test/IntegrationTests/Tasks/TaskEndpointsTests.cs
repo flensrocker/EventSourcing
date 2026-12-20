@@ -423,7 +423,7 @@ public class TaskEndpointsTests : ToDoBaseEndpointTests<TaskEndpointsTests>
       .ConfigureAwait(false);
     Assert.IsNotNull(listResult);
     Assert.IsNotEmpty(listResult.ItemList);
-    CollectionAssert.Contains(listResult.ItemList.Select(item => item.TaskId).ToArray(), openResult.TaskId);
+    Assert.Contains(openResult.TaskId, listResult.ItemList.Select(item => item.TaskId));
 
     await using var assertScope = _factory.Services.CreateAsyncScope();
     var eventStore = assertScope.ServiceProvider.GetRequiredService<IDomainEventStore<TaskEvent>>();

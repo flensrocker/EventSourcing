@@ -1,5 +1,6 @@
 ﻿using System.Runtime.CompilerServices;
 using Flensrocker.EventSourcing.Abstractions;
+using Flensrocker.EventSourcing.Extensions.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 

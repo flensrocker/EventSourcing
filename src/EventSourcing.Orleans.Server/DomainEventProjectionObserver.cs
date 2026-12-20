@@ -83,7 +83,23 @@ public partial class DomainEventProjectionObserver<TEventBase, TProjection> : IA
 
   public void Dispose()
   {
-    _eventStream.Dispose();
+    Dispose(true);
+    GC.SuppressFinalize(this);
+  }
+
+  private bool _disposed = false;
+
+  protected virtual void Dispose(bool disposing)
+  {
+    if (_disposed)
+      return;
+
+    if (disposing)
+    {
+      _eventStream.Dispose();
+    }
+
+    _disposed = true;
   }
 
   [LoggerMessage(LogLevel.Error, Message = "Observer Error")]

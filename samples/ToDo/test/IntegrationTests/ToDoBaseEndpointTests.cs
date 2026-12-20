@@ -15,7 +15,7 @@ public abstract class ToDoBaseEndpointTests<T>
   protected ToDoBaseEndpointTests(TestContext testContext)
   {
     _testContext = testContext;
-    _cancellationToken = testContext.CancellationTokenSource.Token;
+    _cancellationToken = testContext.CancellationToken;
   }
 
   [ClassInitialize(InheritanceBehavior.BeforeEachDerivedClass)]

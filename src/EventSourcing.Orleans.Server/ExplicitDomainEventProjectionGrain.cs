@@ -95,6 +95,22 @@ public abstract class ExplicitDomainEventProjectionGrain<TEventBase, TProjection
 
   public void Dispose()
   {
-    _projection?.Dispose();
+    Dispose(true);
+    GC.SuppressFinalize(this);
+  }
+
+  private bool _disposed = false;
+
+  protected virtual void Dispose(bool disposing)
+  {
+    if (_disposed)
+      return;
+
+    if (disposing)
+    {
+      _projection?.Dispose();
+    }
+
+    _disposed = true;
   }
 }

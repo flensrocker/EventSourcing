@@ -17,7 +17,7 @@ public class EntityFrameworkCoreExtensionsTests
   private ServiceCollection _services = default!;
   private ServiceProvider _serviceProvider = default!;
 
-  public TestContext TestContext { get; set; }
+  public required TestContext TestContext { get; set; }
 
   [TestInitialize]
   public async Task TestInitialize()
