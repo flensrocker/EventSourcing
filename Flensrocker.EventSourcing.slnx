@@ -26,7 +26,6 @@
   </Folder>
   <Folder Name="/samples/Playground/" />
   <Folder Name="/samples/Playground/src/">
-    <Project Path="samples/Playground/src/AllInOne/Playground.AllInOne.csproj" />
     <Project
       Path="samples/Playground/src/AppHost/Playground.AppHost.csproj"
       Id="a604399f-633b-4d71-a7c7-9908c20811d4"

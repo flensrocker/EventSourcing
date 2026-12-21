@@ -35,53 +35,35 @@ var orleans = builder
   // NOTE does not work yet: .WithStreaming(Flensrocker.EventSourcing.Orleans.Abstractions.OrleansConstants.DomainEventStreamProviderName, nats)
   .WithMemoryGrainStorage("PubSubStore");
 
-IResourceBuilder<IResourceWithServiceDiscovery> webApi;
-var hostAllServicesInOneProcess = false;
+var silo = builder
+  .AddDotnetProject("playground-orleans-server", "../Orleans.Server")
+  .WithReference(nats)
+  .WithReference(db)
+  .WithReference(orleans)
+  .WaitFor(nats)
+  .WaitFor(redisClusteringStorage)
+  .WaitForCompletion(dbMigration);
 
-if (hostAllServicesInOneProcess)
-{
-  webApi = builder
-    .AddDotnetProject("playground-webapi", "../AllInOne")
-    .WithReference(nats)
-    .WithReference(db)
-    .WithReference(orleans)
-    .WithExternalHttpEndpoints()
-    .WaitFor(nats)
-    .WaitFor(redisClusteringStorage)
-    .WaitForCompletion(dbMigration);
-}
-else
-{
-  var silo = builder
-    .AddDotnetProject("playground-orleans-server", "../Orleans.Server")
-    .WithReference(nats)
-    .WithReference(db)
-    .WithReference(orleans)
-    .WaitFor(nats)
-    .WaitFor(redisClusteringStorage)
-    .WaitForCompletion(dbMigration);
+var outbox = builder
+  .AddDotnetProject("playground-outbox", "../Outbox")
+  .WithReference(nats)
+  .WithReference(db)
+  .WithReference(orleans.AsClient())
+  .WaitFor(nats)
+  .WaitFor(redisClusteringStorage)
+  .WaitForCompletion(dbMigration)
+  .WaitFor(silo);
 
-  var outbox = builder
-    .AddDotnetProject("playground-outbox", "../Outbox")
-    .WithReference(nats)
-    .WithReference(db)
-    .WithReference(orleans.AsClient())
-    .WaitFor(nats)
-    .WaitFor(redisClusteringStorage)
-    .WaitForCompletion(dbMigration)
-    .WaitFor(silo);
-
-  webApi = builder
-    .AddDotnetProject("playground-webapi", "../WebApi")
-    .WithReference(nats)
-    .WithReference(db)
-    .WithReference(orleans.AsClient())
-    .WithExternalHttpEndpoints()
-    .WaitFor(nats)
-    .WaitFor(redisClusteringStorage)
-    .WaitForCompletion(dbMigration)
-    .WaitFor(silo);
-}
+var webApi = builder
+  .AddDotnetProject("playground-webapi", "../WebApi")
+  .WithReference(nats)
+  .WithReference(db)
+  .WithReference(orleans.AsClient())
+  .WithExternalHttpEndpoints()
+  .WaitFor(nats)
+  .WaitFor(redisClusteringStorage)
+  .WaitForCompletion(dbMigration)
+  .WaitFor(silo);
 
 var frontend = builder
   .AddJavaScriptApp("playground-frontend", "../Frontend", runScriptName: "start")
